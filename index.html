@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Δ — Math, Rebuilt</title>
+<meta name="description" content="A chalkboard-style math quiz that climbs from arithmetic to university-level linear algebra — 150 questions across ten topics, each with a full step-by-step solution.">
+<meta property="og:title" content="Δ — Math, Rebuilt">
+<meta property="og:description" content="A chalkboard-style math quiz that climbs from arithmetic to university-level linear algebra — 150 questions across ten topics, each with a full step-by-step solution.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMyMjMyMjkiLz48cG9seWdvbiBwb2ludHM9IjMyLDE0IDUwLDQ3IDE0LDQ3IiBmaWxsPSIjZThjNDY4Ii8+PC9zdmc+">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self' https://xuikbxnsxqtrmbxglhry.supabase.co; object-src 'none'; base-uri 'self';">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --bg: #223229;
+    --bg-deep: #182620;
+    --panel: #2b3f34;
+    --panel-hi: #34493c;
+    --line: rgba(242,239,230,0.10);
+    --chalk: #f2efe6;
+    --chalk-dim: #a9b8ac;
+    --l1: #7fb3d5;
+    --l2: #8fcb9b;
+    --l3: #e8c468;
+    --l4: #e0975f;
+    --l5: #e0685f;
+    --l6: #9b3d5c;
+    --good: #8fcb9b;
+    --bad: #e0685f;
+    --font-display: 'Fraunces', serif;
+    --font-body: 'Space Grotesk', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      repeating-linear-gradient(0deg, var(--line) 0px, var(--line) 1px, transparent 1px, transparent 42px),
+      repeating-linear-gradient(90deg, var(--line) 0px, var(--line) 1px, transparent 1px, transparent 42px),
+      radial-gradient(ellipse at 20% -10%, #2e4536 0%, var(--bg) 55%);
+    color: var(--chalk);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  #app{max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; position:relative; z-index:1;}
+  a{color:inherit;}
+
+  /* ---------- Header / Brand ---------- */
+  .brandbar{display:flex; align-items:center; justify-content:space-between; margin-bottom: 36px; gap:14px; flex-wrap:wrap;}
+  .brand{display:flex; align-items:center; gap:14px; cursor:pointer;}
+  .brand-glyph{
+    font-family: var(--font-display); font-weight:600; font-size: 34px;
+    width:52px; height:52px; border-radius: 50%;
+    display:flex; align-items:center; justify-content:center;
+    border: 1.5px solid rgba(242,239,230,0.35);
+    color: var(--l3);
+    flex-shrink:0;
+    text-shadow: 1px 1px 0 rgba(15,23,19,0.6), 2px 2px 0 rgba(15,23,19,0.6), 2px 2px 5px rgba(0,0,0,0.4);
+    animation: glyphGlow 4s ease-in-out infinite;
+  }
+  @keyframes glyphGlow{
+    0%,100%{ box-shadow: 0 0 0 rgba(232,196,104,0); }
+    50%{ box-shadow: 0 0 16px rgba(232,196,104,0.4); }
+  }
+  .brand-name{font-family: var(--font-display); font-size: 22px; letter-spacing:0.02em; text-shadow: 1px 1px 0 rgba(15,23,19,0.5), 1px 1px 3px rgba(0,0,0,0.3);}
+  .brand-tag{font-size:12px; color:var(--chalk-dim); font-family:var(--font-mono); letter-spacing:0.04em;}
+  .right-controls{display:flex; align-items:center; gap:10px;}
+  .streak-pill{
+    font-family: var(--font-mono); font-size: 12.5px; color: var(--chalk-dim);
+    border:1px solid var(--line); padding:8px 14px; border-radius:20px;
+    display:flex; gap:8px; align-items:center;
+  }
+  .streak-pill b{color:var(--l3); font-weight:600;}
+  .lang-toggle{display:flex; border:1px solid var(--line); border-radius:20px; overflow:hidden;}
+  .lang-btn{
+    font-family: var(--font-mono); font-size:12px; letter-spacing:0.03em; padding:8px 14px;
+    background:transparent; border:none; color:var(--chalk-dim); cursor:pointer;
+  }
+  .lang-btn.active{background: var(--l3); color:#22321f; font-weight:600;}
+  .lang-btn:focus-visible{outline:2px solid var(--l3); outline-offset:-2px;}
+
+  .user-pill{
+    font-family: var(--font-mono); font-size: 12px; color: var(--chalk-dim);
+    border:1px solid var(--line); padding:8px 14px; border-radius:20px;
+    max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .btn-tiny{
+    font-family: var(--font-body); font-size:13px; font-weight:600; color: var(--chalk);
+    background:transparent; border:1px solid var(--line); border-radius:20px;
+    padding:8px 16px; cursor:pointer; transition: background .15s ease;
+  }
+  .btn-tiny:hover{background: var(--panel);}
+
+  /* ---------- Auth ---------- */
+  .auth-card{
+    max-width:380px; margin:20px auto 0; background: var(--panel); border:1px solid var(--line);
+    border-radius:18px; padding:36px 32px; text-align:center;
+  }
+  .auth-glyph{font-family: var(--font-display); font-size:36px; color:var(--l3); margin-bottom:10px; text-shadow: 1px 1px 0 rgba(15,23,19,0.55), 2px 2px 0 rgba(15,23,19,0.55), 2px 2px 5px rgba(0,0,0,0.4);}
+  .auth-card h2{font-family: var(--font-display); font-size:22px; margin:0 0 22px;}
+  .auth-desc{color:var(--chalk-dim); font-size:14px; line-height:1.6; margin-bottom:22px;}
+  .auth-field{text-align:left; margin-bottom:16px;}
+  .auth-field label{display:block; font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--chalk-dim); margin-bottom:6px;}
+  .auth-field input{
+    width:100%; background: var(--bg-deep); border:1px solid var(--line); border-radius:10px;
+    padding:12px 14px; color:var(--chalk); font-family:var(--font-body); font-size:15px;
+  }
+  .auth-field input:focus{outline:none; border-color:var(--l3);}
+  .auth-error{
+    background: rgba(224,104,95,0.12); border:1px solid var(--l5); color:var(--chalk);
+    border-radius:10px; padding:10px 14px; font-size:13px; margin-bottom:14px; text-align:left;
+  }
+  .auth-switch{
+    display:block; width:100%; background:none; border:none; color:var(--chalk-dim);
+    font-family:var(--font-body); font-size:13px; margin-top:18px; cursor:pointer; text-decoration:underline;
+  }
+  .auth-switch:hover{color:var(--chalk);}
+
+  /* ---------- Leaderboard ---------- */
+  .lb-list{display:flex; flex-direction:column; gap:8px; margin-bottom:24px;}
+  .lb-row{
+    display:grid; grid-template-columns: 40px 1fr auto auto; align-items:center; gap:14px;
+    background: var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 18px;
+  }
+  .lb-row.lb-me{border-color: var(--l3); background: var(--panel-hi);}
+  .lb-rank{font-family: var(--font-display); font-size:18px; text-align:center;}
+  .lb-name{font-family: var(--font-body); font-weight:600; font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .lb-level{font-family: var(--font-mono); font-size:12px; color:var(--chalk-dim); white-space:nowrap;}
+  .lb-xp{font-family: var(--font-mono); font-size:13px; color:var(--l3); font-weight:600; white-space:nowrap;}
+  .lb-cta{
+    background: var(--panel); border:1px dashed var(--line); border-radius:14px;
+    padding:24px; text-align:center; margin-top:10px;
+  }
+  .lb-cta p{color:var(--chalk-dim); margin:0 0 16px; font-size:14px;}
+  @media (max-width:420px){
+    .lb-row{grid-template-columns: 28px 1fr auto; gap:8px; padding:10px 14px;}
+    .lb-level{display:none;}
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{margin: 8px 0 44px;}
+  .hero h1{
+    font-family: var(--font-display); font-weight:600; font-size: clamp(34px,5.5vw,54px);
+    line-height:1.05; margin:0 0 14px; max-width: 680px;
+    text-shadow:
+      1px 1px 0 rgba(15,23,19,0.55), 2px 2px 0 rgba(15,23,19,0.55),
+      3px 3px 0 rgba(15,23,19,0.55), 4px 4px 0 rgba(15,23,19,0.55),
+      5px 5px 12px rgba(0,0,0,0.4);
+  }
+  .hero h1 em{font-style:italic; color: var(--l3);}
+  .hero p{color:var(--chalk-dim); font-size:16px; max-width:520px; line-height:1.55; margin:0 0 26px;}
+
+  .cta-row{display:flex; gap:14px; flex-wrap:wrap; align-items:center;}
+  .btn{
+    font-family: var(--font-body); font-weight:600; font-size:15px;
+    padding: 14px 26px; border-radius: 10px; border: none; cursor:pointer;
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn-primary{background: var(--l3); color: #22321f;}
+  .btn-primary:hover{transform: translateY(-2px); box-shadow: 0 8px 22px rgba(232,196,104,0.25);}
+  .btn-ghost{background: transparent; color: var(--chalk); border: 1px solid var(--line);}
+  .btn-ghost:hover{background: var(--panel);}
+  .btn-danger{background: var(--l5); color: #2a1414;}
+  .btn-danger:hover{transform: translateY(-2px); box-shadow: 0 8px 22px rgba(224,104,95,0.3);}
+  .btn:focus-visible{outline: 2px solid var(--l3); outline-offset: 2px;}
+  .btn:disabled{opacity:0.4; cursor:not-allowed; transform:none; box-shadow:none;}
+
+  .danger-card{
+    border:1px dashed var(--l5); border-radius:14px; padding:22px 24px; margin-top:4px; max-width:520px;
+  }
+  .danger-title{font-family: var(--font-display); font-size:17px; font-weight:600; margin-bottom:6px;}
+  .danger-desc{color:var(--chalk-dim); font-size:13.5px; line-height:1.6; margin:0 0 16px;}
+
+  /* ---------- Category grid ---------- */
+  .section-label{
+    font-family: var(--font-mono); font-size: 12px; text-transform:uppercase; letter-spacing:0.12em;
+    color: var(--chalk-dim); margin: 46px 0 16px; display:flex; align-items:center; gap:10px;
+  }
+  .section-label::after{content:''; flex:1; height:1px; background: var(--line);}
+
+  .cat-grid{display:grid; grid-template-columns: repeat(auto-fit, minmax(210px,1fr)); gap:14px;}
+  .cat-card{
+    background: var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding: 20px; cursor:pointer; text-align:left; color:var(--chalk);
+    transition: transform .15s ease, background .15s ease, border-color .15s ease;
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .cat-card:hover{transform: translateY(-3px); background: var(--panel-hi); border-color: rgba(242,239,230,0.22);}
+  .cat-card:focus-visible{outline:2px solid var(--l3); outline-offset:2px;}
+  .cat-icon{width:34px; height:34px;}
+  .cat-name{font-family: var(--font-display); font-size:19px; font-weight:600;}
+  .cat-desc{font-size:12.5px; color:var(--chalk-dim); line-height:1.4; min-height:32px;}
+  .cat-progress{display:flex; align-items:center; gap:8px;}
+  .dots{display:flex; gap:5px;}
+  .dot{width:9px; height:9px; border-radius:50%; background: rgba(242,239,230,0.14); border:1px solid rgba(242,239,230,0.2);}
+  .dot.filled{background: var(--dotcolor, var(--l3)); border-color: transparent;}
+  .cat-mastery{font-family: var(--font-mono); font-size:11.5px; color: var(--chalk-dim); margin-left:auto;}
+
+  /* ---------- Quiz view ---------- */
+  .quiz-top{display:flex; align-items:center; gap:16px; margin-bottom: 22px;}
+  .backlink{
+    font-family: var(--font-mono); font-size:13px; color:var(--chalk-dim); cursor:pointer;
+    background:none; border:none; padding:6px 0; display:flex; align-items:center; gap:6px;
+  }
+  .backlink:hover{color:var(--chalk);}
+  .progress-track{flex:1; height:6px; border-radius:4px; background: var(--panel); overflow:hidden;}
+  .progress-fill{height:100%; background: linear-gradient(90deg, var(--l1), var(--l3)); transition: width .4s ease;}
+  .quiz-score{font-family: var(--font-mono); font-size:13px; color:var(--chalk-dim); white-space:nowrap;}
+
+  .q-card{
+    background: var(--panel); border:1px solid var(--line); border-radius:18px;
+    padding: 34px 32px; position:relative; overflow:hidden;
+  }
+  .q-meta{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
+  .level-chip{
+    font-family: var(--font-mono); font-size:11px; letter-spacing:0.06em; text-transform:uppercase;
+    padding:5px 11px; border-radius:20px; color: #1c2a1f; font-weight:600;
+  }
+  .cat-chip{
+    font-family: var(--font-mono); font-size:11px; color: var(--chalk-dim);
+    border: 1px solid var(--line); padding:5px 11px; border-radius:20px;
+  }
+  .q-prompt{font-family: var(--font-display); font-size: clamp(19px,2.6vw,25px); line-height:1.5; margin: 0 0 26px; font-weight:500;}
+  .q-prompt .katex{font-size: 1.08em;}
+
+  .options{display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom: 22px;}
+  @media (max-width:560px){ .options{grid-template-columns: 1fr;} }
+  .opt{
+    text-align:left; background: var(--bg-deep); border:1px solid var(--line); border-radius:12px;
+    padding: 15px 18px; cursor:pointer; color:var(--chalk); font-family: var(--font-body); font-size:15px;
+    display:flex; align-items:center; gap:12px; transition: border-color .15s ease, background .15s ease;
+    position:relative;
+  }
+  .opt:hover:not(.locked){border-color: rgba(242,239,230,0.35);}
+  .opt:focus-visible{outline:2px solid var(--l3); outline-offset:2px;}
+  .opt-letter{
+    font-family: var(--font-mono); font-size:12px; color:var(--chalk-dim);
+    width:22px; height:22px; border-radius:50%; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .opt.correct{border-color: var(--good); background: rgba(143,203,155,0.12);}
+  .opt.correct .opt-letter{background: var(--good); color:#16281c; border-color: var(--good);}
+  .opt.wrong{border-color: var(--bad); background: rgba(224,104,95,0.12);}
+  .opt.wrong .opt-letter{background: var(--bad); color:#2a1414; border-color: var(--bad);}
+  .opt.locked{cursor:default;}
+  .opt.dim{opacity:0.45;}
+
+  .action-row{display:flex; gap:12px; align-items:center; flex-wrap:wrap;}
+
+  .solution{
+    margin-top: 22px; padding: 20px 22px; border-radius: 12px; background: var(--bg-deep);
+    border: 1px dashed rgba(242,239,230,0.25); display:none;
+  }
+  .solution.open{display:block; animation: fadein .25s ease;}
+  @keyframes fadein{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:translateY(0);}}
+  .solution h4{
+    margin:0 0 12px; font-family: var(--font-mono); font-size:11.5px; text-transform:uppercase;
+    letter-spacing:0.1em; color: var(--l3);
+  }
+  .solution ol{margin:0; padding-left: 20px; color: var(--chalk); font-size:14.5px; line-height:1.9;}
+  .solution li::marker{color: var(--chalk-dim); font-family: var(--font-mono); font-size:12px;}
+  .detail-toggle{margin-top:16px; font-size:13px; padding:10px 20px;}
+  .detail-panel{
+    margin-top:16px; padding-top:16px; border-top:1px dashed rgba(242,239,230,0.2);
+    color: var(--chalk); font-size:14px; line-height:1.75; animation: fadein .25s ease;
+  }
+  .detail-panel p{margin:0 0 13px;}
+  .detail-panel p:last-child{margin-bottom:0;}
+
+  /* ---------- Summary view ---------- */
+  .summary-card{background: var(--panel); border:1px solid var(--line); border-radius:18px; padding: 44px 36px; text-align:center;}
+  .summary-glyph{font-family: var(--font-display); font-size:64px; color: var(--l3); margin-bottom:8px; text-shadow: 2px 2px 0 rgba(15,23,19,0.55), 4px 4px 0 rgba(15,23,19,0.55), 6px 6px 14px rgba(0,0,0,0.4);}
+  .summary-card h2{font-family: var(--font-display); font-size: 30px; margin: 0 0 8px;}
+  .summary-card p{color: var(--chalk-dim); margin: 0 0 30px;}
+  .summary-stats{display:flex; justify-content:center; gap:36px; margin-bottom: 34px; flex-wrap:wrap;}
+  .stat b{display:block; font-family: var(--font-display); font-size: 30px; color:var(--chalk);}
+  .stat span{font-family: var(--font-mono); font-size:11.5px; color: var(--chalk-dim); text-transform:uppercase; letter-spacing:0.08em;}
+  .breakdown{text-align:left; max-width:420px; margin: 0 auto 32px;}
+  .brow{display:flex; align-items:center; gap:12px; padding: 8px 0; font-size:13.5px;}
+  .brow .bname{width:150px; color: var(--chalk-dim); font-family:var(--font-mono); font-size:12px;}
+  .btrack{flex:1; height:6px; background: var(--bg-deep); border-radius:4px; overflow:hidden;}
+  .bfill{height:100%; background: var(--l2);}
+  .bscore{font-family: var(--font-mono); font-size:12px; color: var(--chalk-dim); width:44px; text-align:right;}
+
+  .footer-note{text-align:center; color:var(--chalk-dim); font-size:12px; margin-top:50px; font-family:var(--font-mono); line-height:2.2;}
+  .support-link{color:var(--chalk-dim); text-decoration:none; border-bottom:1px dotted var(--chalk-dim); transition: color .15s ease, border-color .15s ease;}
+  .support-link:hover{color:var(--l3); border-color:var(--l3);}
+
+  /* ---------- Dashboard ---------- */
+  .dash-grid{display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:14px; margin: 28px 0;}
+  .dash-card{
+    background: var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding: 18px 20px; display:flex; flex-direction:column; gap:8px; min-height:104px;
+  }
+  .dash-card-cta{cursor:pointer; transition: transform .15s ease, background .15s ease;}
+  .dash-card-cta:hover{transform: translateY(-2px); background: var(--panel-hi);}
+  .dash-card-cta:focus-visible{outline:2px solid var(--l3); outline-offset:2px;}
+  .dash-label{font-family: var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--chalk-dim);}
+  .dash-big{font-family: var(--font-display); font-size:30px; font-weight:600; line-height:1.15;}
+  .dash-sub{font-size:12.5px; color:var(--chalk-dim);}
+
+  /* ---------- Weak-topic CTA ---------- */
+  .weak-card{
+    width:100%; display:flex; align-items:center; justify-content:space-between; gap:16px;
+    background: var(--panel); border:1px solid var(--l4); border-radius:14px;
+    padding:18px 22px; cursor:pointer; color:var(--chalk); text-align:left; font-family:var(--font-body);
+    transition: transform .15s ease, background .15s ease; margin-bottom:8px;
+  }
+  .weak-card:hover{transform: translateY(-2px); background: var(--panel-hi);}
+  .weak-card:focus-visible{outline:2px solid var(--l4); outline-offset:2px;}
+  .weak-title{font-family: var(--font-display); font-size:17px; font-weight:600; margin-bottom:4px;}
+  .weak-sub{font-size:12.5px; color:var(--chalk-dim);}
+  .weak-arrow{font-size:20px; color:var(--l4); flex-shrink:0;}
+
+  /* ---------- Achievements ---------- */
+  .achieve-grid{display:grid; grid-template-columns: repeat(auto-fill, minmax(140px,1fr)); gap:12px; margin: 0 0 30px;}
+  .achieve-badge{
+    background: var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:16px 14px; text-align:center; transition: opacity .15s ease;
+  }
+  .achieve-badge.locked{opacity:0.4;}
+  .ab-icon{font-size:26px; margin-bottom:6px;}
+  .ab-name{font-family: var(--font-display); font-size:13px; font-weight:600; margin-bottom:3px;}
+  .ab-desc{font-size:10.5px; color:var(--chalk-dim); line-height:1.3;}
+
+  /* ---------- Stat callouts ---------- */
+  .stat-callout{
+    display:flex; justify-content:space-between; align-items:center; background:var(--panel);
+    border:1px solid var(--line); border-left:4px solid var(--accent, var(--l3)); border-radius:10px;
+    padding:14px 18px; margin-bottom:14px; max-width:420px;
+  }
+  .stat-callout b{font-family:var(--font-display); font-size:20px; color:var(--chalk);}
+  .stat-callout span{color:var(--chalk-dim); font-size:14px;}
+
+  /* ---------- Level-up banner ---------- */
+  .levelup-banner{
+    background: linear-gradient(90deg, var(--l3), var(--l4)); color:#22321f; font-family:var(--font-display);
+    font-weight:600; font-size:16px; text-align:center; padding:14px; border-radius:12px; margin-bottom:20px;
+    animation: fadein .4s ease;
+  }
+
+  /* ---------- Achievement toast ---------- */
+  #toast-root{position:fixed; bottom:20px; right:20px; z-index:1000; display:flex; flex-direction:column; gap:10px; align-items:flex-end; max-width:calc(100vw - 40px);}
+  .achieve-toast{
+    background: var(--panel-hi); border:1px solid var(--l3); border-radius:12px;
+    padding:14px 18px; display:flex; align-items:center; gap:12px; max-width:280px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    animation: toast-in .35s ease both;
+    animation-delay: var(--delay, 0s);
+  }
+  .achieve-toast.leaving{animation: toast-out .35s ease both;}
+  @keyframes toast-in{from{opacity:0; transform:translateX(40px);} to{opacity:1; transform:translateX(0);}}
+  @keyframes toast-out{from{opacity:1; transform:translateX(0);} to{opacity:0; transform:translateX(40px);}}
+  .at-icon{font-size:26px; flex-shrink:0;}
+  .at-label{font-family:var(--font-mono); font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--l3);}
+  .at-name{font-family:var(--font-display); font-size:14px; font-weight:600;}
+
+  /* ---------- Certificate ---------- */
+  .cert-card{background: var(--panel); border-radius:18px; padding:10px;}
+  .cert-border{
+    border:2px solid var(--l3); border-radius:12px; padding:22px; text-align:center;
+    background: radial-gradient(ellipse at 50% 0%, rgba(232,196,104,0.06), transparent 60%);
+    position:relative;
+  }
+  .cert-corner{position:absolute; width:26px; height:26px; border:2px solid var(--l3); opacity:0.65;}
+  .cert-corner-tl{top:9px; left:9px; border-right:none; border-bottom:none;}
+  .cert-corner-tr{top:9px; right:9px; border-left:none; border-bottom:none;}
+  .cert-corner-bl{bottom:9px; left:9px; border-right:none; border-top:none;}
+  .cert-corner-br{bottom:9px; right:9px; border-left:none; border-top:none;}
+  .cert-inner-border{border:1px solid rgba(232,196,104,0.35); border-radius:8px; padding:34px 32px;}
+  .cert-glyph{font-family: var(--font-display); font-size:40px; color:var(--l3); margin-bottom:6px; text-shadow: 1px 1px 0 rgba(15,23,19,0.55), 2px 2px 0 rgba(15,23,19,0.55), 3px 3px 0 rgba(15,23,19,0.55), 4px 4px 8px rgba(0,0,0,0.35);}
+  .cert-kicker{font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.15em; color:var(--chalk-dim); margin-bottom:14px;}
+  .cert-rule{width:56px; height:2px; background:var(--l3); margin:0 auto 26px; opacity:0.5;}
+  .cert-certifies{font-family:var(--font-body); font-style:italic; font-size:13px; color:var(--chalk-dim); margin-bottom:8px;}
+  .cert-name-input{
+    font-family: var(--font-display); font-size:26px; text-align:center; background:transparent;
+    border:none; border-bottom:1px solid var(--line); color:var(--chalk); padding:6px 10px 12px;
+    width:100%; max-width:360px; margin:0 auto 22px; display:block;
+  }
+  .cert-name-input:focus{outline:none; border-color:var(--l3);}
+  .cert-name-input::placeholder{color:var(--chalk-dim);}
+  .cert-name-print{display:none; font-family: var(--font-display); font-size:26px; margin-bottom:22px;}
+  .cert-body{max-width:440px; margin:0 auto 26px; color:var(--chalk-dim); line-height:1.6; font-size:14.5px;}
+  .cert-footer{display:flex; justify-content:center; gap:60px; margin-top:14px; flex-wrap:wrap;}
+  .cert-sig-block{text-align:center; min-width:140px;}
+  .cert-sig-value{font-family:var(--font-mono); font-size:13px; color:var(--chalk); min-height:20px; margin-bottom:8px;}
+  .cert-signature{font-family:'Dancing Script',cursive; font-weight:700; font-size:30px; color:var(--l3); min-height:38px; margin-bottom:2px; line-height:1;}
+  .cert-sig-line{border-top:1px solid var(--chalk-dim); margin-bottom:6px; opacity:0.6;}
+  .cert-sig-label{font-family:var(--font-mono); font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--chalk-dim);}
+  .cert-number{margin-top:26px; font-family:var(--font-mono); font-size:10px; color:var(--chalk-dim); opacity:0.55; letter-spacing:0.05em;}
+
+  @media print{
+    body{background:white !important;}
+    .no-print{display:none !important;}
+    .cert-name-print{display:block !important; color:#22321f;}
+    .cert-card{background:white; padding:0;}
+    .cert-border{border-color:#22321f; background:none;}
+    .cert-corner{border-color:#22321f !important; opacity:0.8;}
+    .cert-inner-border{border-color:rgba(34,50,41,0.35) !important;}
+    .cert-glyph, .cert-kicker{color:#22321f !important;}
+    .cert-certifies{color:#555 !important;}
+    .cert-body{color:#333 !important;}
+    .cert-sig-value, .cert-signature{color:#22321f !important;}
+    .cert-sig-line{border-color:#999 !important;}
+    .cert-sig-label, .cert-number{color:#666 !important;}
+    .stat b{color:#111 !important;}
+    .stat span{color:#555 !important;}
+  }
+
+  /* ---------- Floating math background ---------- */
+  #math-bg{position:fixed; inset:0; overflow:hidden; z-index:0; pointer-events:none;}
+  .math-symbol{
+    position:absolute; bottom:-15%; left:0;
+    font-family: var(--font-display); font-weight:500; color: var(--chalk);
+    white-space:nowrap; user-select:none;
+    animation-name: mathFloat; animation-timing-function: linear; animation-iteration-count: infinite;
+  }
+  @keyframes mathFloat{
+    0%{ transform: translate(0,0) rotate(0deg); }
+    100%{ transform: translate(var(--drift,0px), -130vh) rotate(var(--spin,12deg)); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .math-symbol{ animation: none !important; opacity: 0.035 !important; }
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width:640px){
+    .dash-grid{grid-template-columns: 1fr 1fr;}
+    .achieve-grid{grid-template-columns: repeat(2, 1fr);}
+    .cert-border{padding:32px 20px;}
+  }
+  @media (max-width:420px){
+    .dash-grid{grid-template-columns: 1fr;}
+    .weak-card{flex-direction:column; align-items:flex-start; gap:10px;}
+    .weak-arrow{display:none;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+  }
+</style>
+</head>
+<body>
+<div id="math-bg" aria-hidden="true"></div>
+<div id="app"></div>
+<div id="toast-root"></div>
+
+<script>
+/* ============================= I18N ============================= */
+const I18N = {
+  en: {
+    tag: 'math, rebuilt',
+    heroTitle: 'Every hard problem <em>was</em> easy once.<br>Climb back up.',
+    heroDesc: 'A hundred and fifty questions across ten branches of mathematics, from arithmetic warm-ups all the way to university-level linear algebra and complex numbers. Answer, then read exactly why — no step skipped.',
+    startBtn: 'Start the full climb',
+    noAttempts: 'No attempts yet',
+    answeredSoFar: (c,t)=> c + '/' + t + ' answered correctly so far',
+    practiceLabel: 'Or practice one branch',
+    mastery: (p)=> p + '% mastery',
+    savedNote: 'Progress is saved on this device.',
+    supportProject: 'Support this project',
+    showDetail: 'Go deeper',
+    hideDetail: 'Hide the deeper explanation',
+    exit: '← Exit',
+    streak: 'Streak',
+    bestStreak: 'Best streak',
+    pickAnswer: 'Pick an answer to continue',
+    showExplanation: 'Show explanation',
+    hideExplanation: 'Hide explanation',
+    nextQuestion: 'Next question',
+    seeResults: 'See results',
+    why: 'Why',
+    sharp: 'Sharp.',
+    solidWork: 'Solid work.',
+    goodStart: 'Good start.',
+    answeredCorrectly: (c,t)=> 'You answered ' + c + ' of ' + t + ' correctly.',
+    accuracy: 'Accuracy',
+    lifetimeAttempts: 'Lifetime attempts',
+    tryAgain: 'Try again',
+    backHome: 'Back home',
+    levelLabel: 'Level',
+    xpToNext: (n)=> n + ' XP to next level',
+    dayStreakLabel: 'Day streak',
+    bestDayStreak: (n)=> 'Best: ' + n + (n===1?' day':' days'),
+    dailyChallengeLabel: "Daily Challenge",
+    dailyCta: "Start today's challenge",
+    dailyXp: (n)=> '+' + n + ' bonus XP',
+    dailyDone: 'Done for today',
+    dailyComeBack: 'A new one tomorrow',
+    weakLabel: 'Sharpen your weak spots',
+    weakTitle: 'Focused practice',
+    weakSub: (cats)=> 'Extra questions from ' + cats,
+    achievementsLabel: (n,total)=> 'Achievements · ' + n + '/' + total,
+    viewStats: 'View full stats',
+    getCertificate: 'Get certificate',
+    xpEarned: 'XP earned',
+    leveledUpTo: (n)=> 'Level up! You reached Level ' + n,
+    achievementUnlocked: 'Achievement unlocked',
+    statsTitle: 'Your stats',
+    byCategory: 'By category',
+    strongestCategory: 'Strongest branch',
+    weakestCategory: 'Needs the most work',
+    totalXp: 'Total XP',
+    certTitle: 'Certificate of Achievement',
+    certNamePlaceholder: 'Type your name',
+    certBody: (lvl,xp,correct)=> 'has reached Level ' + lvl + ' with ' + xp + ' XP, answering ' + correct + ' questions correctly on Delta.',
+    certPrint: 'Print / Save as PDF',
+    certifiesThat: 'This certifies that',
+    certDateLabel: 'Date Issued',
+    certIssuerLabel: 'Δ Delta Math',
+    certNumberLabel: 'Certificate No.',
+    logIn: 'Log in',
+    logOut: 'Log out',
+    authEmail: 'Email',
+    authPassword: 'Password',
+    authSignInTitle: 'Welcome back',
+    authSignUpTitle: 'Create your account',
+    authSignInCta: 'Log in',
+    authSignUpCta: 'Create account',
+    authSwitchToSignUp: "Don't have an account? Sign up",
+    authSwitchToSignIn: 'Already have an account? Log in',
+    authFillBoth: 'Enter both an email and a password',
+    authCheckEmailTitle: 'Almost there',
+    authCheckEmail: 'Check your email for a confirmation link, then come back and log in.',
+    authBackToLogin: 'Back to log in',
+    authLoading: 'Working…',
+    leaderboardTitle: 'Leaderboard',
+    leaderboardDesc: 'Top scores across everyone practicing on Delta.',
+    leaderboardEmpty: 'No scores yet — be the first!',
+    leaderboardLoginPrompt: 'Log in to add your score to the board.',
+    viewLeaderboard: 'Leaderboard',
+    authDisplayName: 'Display name',
+    authDisplayNamePlaceholder: 'What should we call you?',
+    yourDisplayName: 'Your display name',
+    dangerZone: 'Danger zone',
+    resetTitle: 'Reset your progress',
+    resetDesc: 'Permanently erase your XP, level, streaks, achievements, and category stats. This cannot be undone.',
+    resetButton: 'Reset my progress',
+    resetConfirmTitle: 'Are you sure?',
+    resetConfirmDesc: 'This will wipe everything and cannot be undone.',
+    resetConfirmYes: 'Yes, reset everything',
+    resetCancel: 'Cancel',
+  },
+  fr: {
+    tag: 'les maths, retrouvées',
+    heroTitle: 'Chaque problème difficile <em>a été</em> facile un jour.<br>Remontez la pente.',
+    heroDesc: 'Cent cinquante questions réparties sur dix branches des mathématiques, des bases de l\'arithmétique jusqu\'à l\'algèbre linéaire et aux nombres complexes de niveau universitaire. Répondez, puis lisez exactement pourquoi — sans sauter une étape.',
+    startBtn: 'Commencer l\'ascension complète',
+    noAttempts: 'Aucune tentative pour l\'instant',
+    answeredSoFar: (c,t)=> c + '/' + t + ' bonnes réponses jusqu\'ici',
+    practiceLabel: 'Ou entraînez-vous sur une branche',
+    mastery: (p)=> p + '% de maîtrise',
+    savedNote: 'La progression est enregistrée sur cet appareil.',
+    supportProject: 'Soutenir ce projet',
+    showDetail: 'Aller plus loin',
+    hideDetail: "Masquer l'explication détaillée",
+    exit: '← Quitter',
+    streak: 'Série',
+    bestStreak: 'Meilleure série',
+    pickAnswer: 'Choisissez une réponse pour continuer',
+    showExplanation: 'Voir l\'explication',
+    hideExplanation: 'Masquer l\'explication',
+    nextQuestion: 'Question suivante',
+    seeResults: 'Voir les résultats',
+    why: 'Pourquoi',
+    sharp: 'Impeccable.',
+    solidWork: 'Bon travail.',
+    goodStart: 'Bon début.',
+    answeredCorrectly: (c,t)=> 'Vous avez répondu correctement à ' + c + ' question(s) sur ' + t + '.',
+    accuracy: 'Précision',
+    lifetimeAttempts: 'Tentatives au total',
+    tryAgain: 'Réessayer',
+    backHome: 'Retour à l\'accueil',
+    levelLabel: 'Niveau',
+    xpToNext: (n)=> n + ' XP avant le niveau suivant',
+    dayStreakLabel: 'Série de jours',
+    bestDayStreak: (n)=> 'Record\u00A0: ' + n + (n===1?' jour':' jours'),
+    dailyChallengeLabel: "Défi du jour",
+    dailyCta: "Commencer le défi du jour",
+    dailyXp: (n)=> '+' + n + ' XP bonus',
+    dailyDone: 'Terminé pour aujourd\'hui',
+    dailyComeBack: 'Nouveau défi demain',
+    weakLabel: 'Travaillez vos points faibles',
+    weakTitle: 'Entraînement ciblé',
+    weakSub: (cats)=> 'Questions supplémentaires en ' + cats,
+    achievementsLabel: (n,total)=> 'Trophées · ' + n + '/' + total,
+    viewStats: 'Voir toutes les statistiques',
+    getCertificate: 'Obtenir un certificat',
+    xpEarned: 'XP gagnés',
+    leveledUpTo: (n)=> 'Niveau supérieur\u00A0! Vous avez atteint le niveau ' + n,
+    achievementUnlocked: 'Trophée débloqué',
+    statsTitle: 'Vos statistiques',
+    byCategory: 'Par catégorie',
+    strongestCategory: 'Branche la plus forte',
+    weakestCategory: 'À travailler en priorité',
+    totalXp: 'XP total',
+    certTitle: 'Certificat de réussite',
+    certNamePlaceholder: 'Écrivez votre nom',
+    certBody: (lvl,xp,correct)=> 'a atteint le niveau ' + lvl + ' avec ' + xp + ' XP, en répondant correctement à ' + correct + ' questions sur Delta.',
+    certPrint: 'Imprimer / Enregistrer en PDF',
+    certifiesThat: 'Ceci certifie que',
+    certDateLabel: 'Date de délivrance',
+    certIssuerLabel: 'Δ Delta Mathématiques',
+    certNumberLabel: 'Certificat n°',
+    logIn: 'Connexion',
+    logOut: 'Déconnexion',
+    authEmail: 'E-mail',
+    authPassword: 'Mot de passe',
+    authSignInTitle: 'Content de vous revoir',
+    authSignUpTitle: 'Créez votre compte',
+    authSignInCta: 'Se connecter',
+    authSignUpCta: 'Créer le compte',
+    authSwitchToSignUp: "Pas encore de compte\u00A0? Inscrivez-vous",
+    authSwitchToSignIn: 'Déjà un compte\u00A0? Connectez-vous',
+    authFillBoth: 'Entrez un e-mail et un mot de passe',
+    authCheckEmailTitle: 'Presque terminé',
+    authCheckEmail: 'Vérifiez votre e-mail pour confirmer votre compte, puis revenez vous connecter.',
+    authBackToLogin: 'Retour à la connexion',
+    authLoading: 'Chargement…',
+    leaderboardTitle: 'Classement',
+    leaderboardDesc: 'Meilleurs scores de tous les élèves sur Delta.',
+    leaderboardEmpty: 'Aucun score pour l\'instant — soyez le premier\u00A0!',
+    leaderboardLoginPrompt: 'Connectez-vous pour ajouter votre score au classement.',
+    viewLeaderboard: 'Classement',
+    authDisplayName: "Nom d'affichage",
+    authDisplayNamePlaceholder: "Comment doit-on vous appeler\u00A0?",
+    yourDisplayName: "Votre nom d'affichage",
+    dangerZone: 'Zone de danger',
+    resetTitle: 'Réinitialiser votre progression',
+    resetDesc: 'Efface définitivement votre XP, niveau, séries, trophées et statistiques par catégorie. Action irréversible.',
+    resetButton: 'Réinitialiser ma progression',
+    resetConfirmTitle: 'Êtes-vous sûr\u00A0?',
+    resetConfirmDesc: 'Cela effacera tout et ne peut pas être annulé.',
+    resetConfirmYes: 'Oui, tout réinitialiser',
+    resetCancel: 'Annuler',
+  }
+};
+const LEVEL_LABEL = {
+  en: {1:'Level 1 · Warm-up',2:'Level 2 · Building',3:'Level 3 · Solid',4:'Level 4 · Advanced',5:'Level 5 · Frontier',6:'Level 6 · Expert'},
+  fr: {1:'Niveau 1 · Échauffement',2:'Niveau 2 · Consolidation',3:'Niveau 3 · Solide',4:'Niveau 4 · Avancé',5:'Niveau 5 · Frontière',6:'Niveau 6 · Expert'}
+};
+const LEVEL_COLOR = {1:'var(--l1)',2:'var(--l2)',3:'var(--l3)',4:'var(--l4)',5:'var(--l5)',6:'var(--l6)'};
+
+let lang = 'en';
+function t(){ return I18N[lang]; }
+
+/* ============================= SUPABASE CONNECTION ============================= */
+// Paste your Project URL and anon key here (Supabase dashboard → Project Settings → API).
+// The anon key is safe to sit here in public code — see the explanation in chat.
+const SUPABASE_URL = 'https://xuikbxnsxqtrmbxglhry.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh1aWtieG5zeHF0cm1ieGdsaHJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU5NjExNTIsImV4cCI6MjEwMTUzNzE1Mn0.FHcYXpA3TPbzP7TNoQ-WWBbZxZDF89GwdPtcVFmI7YE';
+let _supabase = null;
+if(SUPABASE_URL !== 'YOUR_PROJECT_URL_HERE' && window.supabase){
+  _supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
+/* ============================= AUTH ============================= */
+let currentUser = null;
+let authMode = 'signin'; // 'signin' | 'signup' | 'check-email'
+let authError = '';
+let authLoading = false;
+
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ============================= RESET PROGRESS ============================= */
+let showResetConfirm = false;
+function askResetProgress(){ showResetConfirm = true; render(); }
+function cancelResetProgress(){ showResetConfirm = false; render(); }
+async function confirmResetProgress(){
+  progress = defaultProgress();
+  showResetConfirm = false;
+  saveProgress();
+  if(currentUser){
+    await pushProgressToCloud();
+    syncScore();
+  }
+  goHome();
+}
+
+async function checkSession(){
+  if(!_supabase) return;
+  try{
+    const { data } = await _supabase.auth.getUser();
+    currentUser = (data && data.user) ? data.user : null;
+  }catch(e){ currentUser = null; }
+}
+
+async function submitAuth(){
+  if(!_supabase){ authError = 'Not connected yet.'; render(); return; }
+  const emailEl = document.getElementById('auth-email');
+  const passEl = document.getElementById('auth-password');
+  const nameEl = document.getElementById('auth-displayname');
+  const email = emailEl ? emailEl.value.trim() : '';
+  const password = passEl ? passEl.value : '';
+  if(!email || !password){ authError = t().authFillBoth; render(); return; }
+  if(authMode==='signup' && nameEl && nameEl.value.trim()){
+    progress.displayName = nameEl.value.trim().slice(0,24);
+    saveProgress(); // persisted locally now, so it's there whether or not email confirmation is required
+  }
+  authLoading = true; authError=''; render();
+  try{
+    if(authMode==='signup'){
+      const { data, error } = await _supabase.auth.signUp({ email, password });
+      authLoading = false;
+      if(error){ authError = error.message; render(); return; }
+      if(data && data.session){
+        currentUser = data.user;
+        await syncProgressOnLogin();
+        syncScore();
+        goHome();
+      } else {
+        authMode = 'check-email'; render();
+      }
+    } else {
+      const { data, error } = await _supabase.auth.signInWithPassword({ email, password });
+      authLoading = false;
+      if(error){ authError = error.message; render(); return; }
+      currentUser = data.user;
+      await syncProgressOnLogin();
+      syncScore();
+      goHome();
+    }
+  }catch(e){
+    authLoading = false;
+    authError = String(e.message || e);
+    render();
+  }
+}
+
+async function signOut(){
+  if(_supabase){ try{ await _supabase.auth.signOut(); }catch(e){} }
+  currentUser = null;
+  goHome();
+}
+
+function setAuthMode(m){ authMode = m; authError=''; render(); }
+function goAuth(){ view='auth'; authMode='signin'; authError=''; render(); pushView('auth'); }
+function goLeaderboard(){ view='leaderboard'; render(); pushView('leaderboard'); }
+
+/* ============================= LEADERBOARD ============================= */
+async function syncScore(){
+  if(!_supabase || !currentUser) return;
+  try{
+    await _supabase.from('leaderboard').upsert({
+      user_id: currentUser.id,
+      display_name: publicName(),
+      xp: progress.xp,
+      level: levelFromXp(progress.xp),
+      updated_at: new Date().toISOString()
+    });
+  }catch(e){ console.warn('Could not sync leaderboard score', e); }
+}
+async function fetchLeaderboard(){
+  if(!_supabase) return [];
+  try{
+    const { data, error } = await _supabase.from('leaderboard').select('*').order('xp', {ascending:false}).limit(20);
+    if(error){ console.warn('Could not fetch leaderboard', error); return []; }
+    return data || [];
+  }catch(e){ console.warn('Could not fetch leaderboard', e); return []; }
+}
+function renderLeaderboardRows(rows){
+  const T = t();
+  if(!rows.length) return `<p style="color:var(--chalk-dim); font-size:14px;">${T.leaderboardEmpty}</p>`;
+  return `<div class="lb-list">` + rows.map((r,i)=>{
+    const isMe = currentUser && r.user_id === currentUser.id;
+    const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+    return `<div class="lb-row ${isMe?'lb-me':''}">
+      <span class="lb-rank">${medal}</span>
+      <span class="lb-name">${escapeHtml(r.display_name)}</span>
+      <span class="lb-level">${T.levelLabel} ${r.level}</span>
+      <span class="lb-xp">${r.xp} XP</span>
+    </div>`;
+  }).join('') + `</div>`;
+}
+
+/* ============================= DATA ============================= */
+const CATEGORIES = [
+  { id:'arith', name:'Arithmetic', name_fr:'Arithmétique', desc:'Numbers, powers, factors, remainders.', desc_fr:'Nombres, puissances, facteurs, restes.', color:'#7fb3d5',
+    icon:'<svg viewBox="0 0 34 34" fill="none"><path d="M7 12h20M7 22h20M12 7v20M22 7v20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/></svg>' },
+  { id:'alg', name:'Algebra', name_fr:'Algèbre', desc:'Equations, systems, factoring.', desc_fr:'Équations, systèmes, factorisation.', color:'#8fcb9b',
+    icon:'<svg viewBox="0 0 34 34" fill="none"><path d="M8 25c3-14 6-14 9 0 3-14 6-14 9 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.85"/></svg>' },
+  { id:'func', name:'Functions', name_fr:'Fonctions', desc:'Domain, range, composition, inverses.', desc_fr:'Domaine, image, composition, réciproques.', color:'#e8c468',
+    icon:'<svg viewBox="0 0 34 34" fill="none"><path d="M6 24c4-16 10-16 12 0 2-10 6-14 10-8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.85"/></svg>' },
+  { id:'geo', name:'Geometry & Space', name_fr:'Géométrie & Espace', desc:'Areas, volumes, 3D solids.', desc_fr:'Aires, volumes, solides en 3D.', color:'#e0975f',
+    icon:'<svg viewBox="0 0 34 34" fill="none"><path d="M17 6l12 7v11l-12 7-12-7V13z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" opacity="0.85"/><path d="M5 13l12 7 12-7M17 20v11" stroke="currentColor" stroke-width="1.4" opacity="0.6"/></svg>' },
+  { id:'trig', name:'Trigonometry', name_fr:'Trigonométrie', desc:'Angles, identities, the unit circle.', desc_fr:'Angles, identités, le cercle trigonométrique.', color:'#e0685f',
+    icon:'<svg viewBox="0 0 34 34" fill="none"><circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="1.6" opacity="0.85"/><path d="M16 16L26 16M16 16L21 7" stroke="currentColor" stroke-width="1.4" opacity="0.7"/></svg>' },
+  { id:'calc', name:'Calculus', name_fr:'Analyse', desc:'Derivatives, limits, integrals.', desc_fr:'Dérivées, limites, intégrales.', color:'#c99be0',
+    icon:'<svg viewBox="0 0 34 34" fill="none"><path d="M6 26C10 26 10 8 16 8s6 18 12 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.85"/></svg>' },
+  { id:'data', name:'Statistics & Probability', name_fr:'Statistiques & Probabilités', desc:'Mean, median, chance, and odds.', desc_fr:'Moyenne, médiane, hasard et chances.', color:'#e88ec4',
+    icon:'<svg viewBox="0 0 34 34" fill="none"><path d="M7 24V16M14 24V10M21 24V18M28 24V6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/><path d="M4 27h26" stroke="currentColor" stroke-width="1.4" opacity="0.6"/></svg>' },
+  { id:'seq', name:'Sequences & Series', name_fr:'Suites & Séries', desc:'Patterns, sums, and what comes next.', desc_fr:'Motifs, sommes, et ce qui vient ensuite.', color:'#5fb8b0',
+    icon:'<svg viewBox="0 0 34 34" fill="none"><path d="M5 26L12 19L19 22L28 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.85"/><circle cx="5" cy="26" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/><circle cx="19" cy="22" r="1.8" fill="currentColor"/><circle cx="28" cy="8" r="1.8" fill="currentColor"/></svg>' },
+  { id:'linalg', name:'Linear Algebra', name_fr:'Algèbre Linéaire', desc:'Matrices, vectors, and eigenvalues.', desc_fr:'Matrices, vecteurs et valeurs propres.', color:'#7b8fd4',
+    icon:'<svg viewBox="0 0 34 34" fill="none"><path d="M10 5 L6 5 L6 29 L10 29" stroke="currentColor" stroke-width="1.6" fill="none" opacity="0.85"/><path d="M24 5 L28 5 L28 29 L24 29" stroke="currentColor" stroke-width="1.6" fill="none" opacity="0.85"/><circle cx="13" cy="12" r="1.6" fill="currentColor"/><circle cx="21" cy="12" r="1.6" fill="currentColor"/><circle cx="13" cy="22" r="1.6" fill="currentColor"/><circle cx="21" cy="22" r="1.6" fill="currentColor"/></svg>' },
+  { id:'complex', name:'Complex Numbers', name_fr:'Nombres Complexes', desc:'The imaginary axis and beyond.', desc_fr:"L'axe imaginaire et au-delà.", color:'#d17b9e',
+    icon:'<svg viewBox="0 0 34 34" fill="none"><path d="M17 5V29M5 17H29" stroke="currentColor" stroke-width="1.4" opacity="0.6"/><circle cx="23" cy="10" r="2.2" fill="currentColor"/><path d="M17 17L23 10" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2" opacity="0.7"/></svg>' },
+];
+
+const Q = [];
+// add(cat, level, enText, frText, options, correctIdx, solutionEn, solutionFr, optionsFr)
+function add(cat, level, enText, frText, options, correct, solutionEn, solutionFr, optionsFr){
+  Q.push({
+    id: cat+'-'+level+'-'+(Q.filter(x=>x.cat===cat&&x.level===level).length+1),
+    cat, level,
+    q: enText, q_fr: frText,
+    options, correct,
+    options_fr: optionsFr || null,
+    solution: solutionEn, solution_fr: solutionFr
+  });
+}
+
+/* ---- Arithmetic ---- */
+add('arith',1,'What is $47 + 89$?','Combien font $47 + 89$\u00A0?',['126','136','146','116'],1,
+  ['$47+89 = 47 + 90 - 1$','$= 137 - 1 = 136$'],
+  ['$47+89 = 47 + 90 - 1$','$= 137 - 1 = 136$']);
+add('arith',1,'What is $12 \\times 8$?','Combien font $12 \\times 8$\u00A0?',['84','96','106','88'],1,
+  ['Break it up: $12\\times8 = 10\\times8 + 2\\times8$','$= 80 + 16 = 96$'],
+  ['Décomposons\u00A0: $12\\times8 = 10\\times8 + 2\\times8$','$= 80 + 16 = 96$']);
+add('arith',2,'Compute $234 - 178$.','Calculez $234 - 178$.',['56','66','46','76'],0,
+  ['$234 - 178 = 234 - 180 + 2$','$= 54 + 2 = 56$'],
+  ['$234 - 178 = 234 - 180 + 2$','$= 54 + 2 = 56$']);
+add('arith',2,'What is $15\\%$ of $240$?','Combien font $15\\%$ de $240$\u00A0?',['24','36','30','42'],1,
+  ['$15\\% = \\frac{15}{100}$','$\\frac{15}{100}\\times 240 = 36$'],
+  ['$15\\% = \\frac{15}{100}$','$\\frac{15}{100}\\times 240 = 36$']);
+add('arith',3,'Evaluate $7^3$.','Calculez $7^3$.',['343','321','294','371'],0,
+  ['$7^3 = 7\\times7\\times7$','$49\\times7 = 343$'],
+  ['$7^3 = 7\\times7\\times7$','$49\\times7 = 343$']);
+add('arith',3,'Simplify $\\frac{3}{4} + \\frac{5}{6}$.','Simplifiez $\\frac{3}{4} + \\frac{5}{6}$.',['$\\frac{19}{12}$','$\\frac{8}{10}$','$\\frac{3}{2}$','$\\frac{7}{12}$'],0,
+  ['Common denominator is $12$: $\\frac{3}{4}=\\frac{9}{12}$, $\\frac{5}{6}=\\frac{10}{12}$','$\\frac{9}{12}+\\frac{10}{12} = \\frac{19}{12}$'],
+  ['Le dénominateur commun est $12$\u00A0: $\\frac{3}{4}=\\frac{9}{12}$, $\\frac{5}{6}=\\frac{10}{12}$','$\\frac{9}{12}+\\frac{10}{12} = \\frac{19}{12}$']);
+add('arith',4,'Find $\\gcd(84, 126)$.','Trouvez $\\gcd(84, 126)$.',['42','21','14','84'],0,
+  ['$84 = 2^2\\cdot3\\cdot7$, $\\;126 = 2\\cdot3^2\\cdot7$','Common factors: $2\\cdot3\\cdot7 = 42$'],
+  ['$84 = 2^2\\cdot3\\cdot7$, $\\;126 = 2\\cdot3^2\\cdot7$','Facteurs communs\u00A0: $2\\cdot3\\cdot7 = 42$']);
+add('arith',4,'Compute $\\sqrt{225} - \\sqrt{144}$.','Calculez $\\sqrt{225} - \\sqrt{144}$.',['3','9','1','27'],0,
+  ['$\\sqrt{225}=15$ and $\\sqrt{144}=12$','$15 - 12 = 3$'],
+  ['$\\sqrt{225}=15$ et $\\sqrt{144}=12$','$15 - 12 = 3$']);
+add('arith',5,'How many positive divisors does $360$ have?','Combien $360$ possède-t-il de diviseurs positifs\u00A0?',['24','20','16','30'],0,
+  ['$360 = 2^3\\cdot3^2\\cdot5^1$','Number of divisors $=(3{+}1)(2{+}1)(1{+}1)=4\\cdot3\\cdot2=24$'],
+  ['$360 = 2^3\\cdot3^2\\cdot5^1$','Nombre de diviseurs $=(3{+}1)(2{+}1)(1{+}1)=4\\cdot3\\cdot2=24$']);
+add('arith',5,'What is the remainder when $2^{10}$ is divided by $7$?','Quel est le reste de la division de $2^{10}$ par $7$\u00A0?',['2','1','4','6'],0,
+  ['$2^{10}=1024$','$1024 = 7\\times146 + 2$, so the remainder is $2$'],
+  ['$2^{10}=1024$','$1024 = 7\\times146 + 2$, donc le reste est $2$']);
+
+/* ---- Algebra ---- */
+add('alg',1,'Solve for $x$: $x + 7 = 15$.','Résolvez $x + 7 = 15$.',['8','7','9','22'],0,
+  ['Subtract $7$ from both sides','$x = 15 - 7 = 8$'],
+  ['Soustrayez $7$ des deux côtés','$x = 15 - 7 = 8$']);
+add('alg',1,'Simplify $3x + 5x$.','Simplifiez $3x + 5x$.',['$8x$','$15x$','$2x$','$8x^2$'],0,
+  ['Combine like terms: coefficients add','$3x+5x=(3{+}5)x = 8x$'],
+  ['Regroupez les termes semblables\u00A0: les coefficients s\'additionnent','$3x+5x=(3{+}5)x = 8x$']);
+add('alg',2,'Solve for $x$: $2x - 4 = 10$.','Résolvez $2x - 4 = 10$.',['7','3','6','14'],0,
+  ['Add $4$: $2x = 14$','Divide by $2$: $x = 7$'],
+  ['Ajoutez $4$\u00A0: $2x = 14$','Divisez par $2$\u00A0: $x = 7$']);
+add('alg',2,'Expand $(x+3)(x+2)$.','Développez $(x+3)(x+2)$.',['$x^2+5x+6$','$x^2+6x+5$','$x^2+5x+5$','$x^2+x+6$'],0,
+  ['Use FOIL: $x\\cdot x + x\\cdot2 + 3\\cdot x + 3\\cdot2$','$= x^2 + 2x + 3x + 6 = x^2+5x+6$'],
+  ['Développez terme à terme\u00A0: $x\\cdot x + x\\cdot2 + 3\\cdot x + 3\\cdot2$','$= x^2 + 2x + 3x + 6 = x^2+5x+6$']);
+add('alg',3,'Solve $x^2 - 5x + 6 = 0$.','Résolvez $x^2 - 5x + 6 = 0$.',['$x=2,3$','$x=-2,-3$','$x=1,6$','$x=2,-3$'],0,
+  ['Factor: $(x-2)(x-3)=0$','So $x=2$ or $x=3$'],
+  ['Factorisez\u00A0: $(x-2)(x-3)=0$','Donc $x=2$ ou $x=3$']);
+add('alg',3,'Factor $x^2 - 9$.','Factorisez $x^2 - 9$.',['$(x-3)(x+3)$','$(x-9)(x+1)$','$(x-3)^2$','$(x+3)^2$'],0,
+  ['This is a difference of squares: $a^2-b^2=(a-b)(a+b)$','With $a=x,\\;b=3$: $(x-3)(x+3)$'],
+  ['C\'est une différence de carrés\u00A0: $a^2-b^2=(a-b)(a+b)$','Avec $a=x,\\;b=3$\u00A0: $(x-3)(x+3)$']);
+add('alg',4,'Solve the system $x+y=10$, $x-y=2$.','Résolvez le système $x+y=10$, $x-y=2$.',['$x=6,\\ y=4$','$x=4,\\ y=6$','$x=8,\\ y=2$','$x=5,\\ y=5$'],0,
+  ['Add the equations: $2x = 12 \\Rightarrow x=6$','Substitute back: $6+y=10 \\Rightarrow y=4$'],
+  ['Additionnez les équations\u00A0: $2x = 12 \\Rightarrow x=6$','Remplacez\u00A0: $6+y=10 \\Rightarrow y=4$']);
+add('alg',4,'Solve $2x^2+3x-2=0$.','Résolvez $2x^2+3x-2=0$.',['$x=\\frac12,\\,-2$','$x=1,\\,-2$','$x=\\frac12,\\,2$','$x=-\\frac12,\\,2$'],0,
+  ['Discriminant: $3^2-4(2)(-2)=9+16=25$','$x=\\frac{-3\\pm5}{4}$ gives $x=\\frac12$ or $x=-2$'],
+  ['Discriminant\u00A0: $3^2-4(2)(-2)=9+16=25$','$x=\\frac{-3\\pm5}{4}$ donne $x=\\frac12$ ou $x=-2$']);
+add('alg',5,'Solve $\\log_2 x + \\log_2(x-2) = 3$.','Résolvez $\\log_2 x + \\log_2(x-2) = 3$.',['4','2','8','6'],0,
+  ['Combine logs: $\\log_2[x(x-2)] = 3 \\Rightarrow x(x-2)=8$','$x^2-2x-8=0 \\Rightarrow (x-4)(x+2)=0$','$x=-2$ is rejected (log undefined), so $x=4$'],
+  ['Regroupez les logarithmes\u00A0: $\\log_2[x(x-2)] = 3 \\Rightarrow x(x-2)=8$','$x^2-2x-8=0 \\Rightarrow (x-4)(x+2)=0$','$x=-2$ est rejeté (logarithme non défini), donc $x=4$']);
+add('alg',5,'Solve $|2x - 1| < 5$.','Résolvez $|2x - 1| < 5$.',['$-2<x<3$','$-3<x<2$','$-5<x<5$','$0<x<3$'],0,
+  ['This means $-5 < 2x-1 < 5$','Add $1$: $-4<2x<6$, divide by $2$: $-2<x<3$'],
+  ['Cela signifie $-5 < 2x-1 < 5$','Ajoutez $1$\u00A0: $-4<2x<6$, divisez par $2$\u00A0: $-2<x<3$']);
+
+/* ---- Functions ---- */
+add('func',1,'If $f(x) = 2x + 3$, find $f(4)$.','Si $f(x) = 2x + 3$, trouvez $f(4)$.',['11','10','14','8'],0,
+  ['Substitute $x=4$: $f(4)=2(4)+3$','$=8+3=11$'],
+  ['Remplacez $x=4$\u00A0: $f(4)=2(4)+3$','$=8+3=11$']);
+add('func',1,'Is $f(x) = x^2$ even, odd, or neither?','$f(x) = x^2$ est-elle paire, impaire, ou ni l\'une ni l\'autre\u00A0?',['Even','Odd','Neither','Both'],0,
+  ['Check $f(-x)$: $f(-x)=(-x)^2=x^2=f(x)$','Since $f(-x)=f(x)$, it is even'],
+  ['Vérifiez $f(-x)$\u00A0: $f(-x)=(-x)^2=x^2=f(x)$','Puisque $f(-x)=f(x)$, la fonction est paire'],
+  ['Paire','Impaire','Ni l\'une ni l\'autre','Les deux']);
+add('func',2,'Find the domain of $f(x) = \\frac{1}{x-3}$.','Trouvez le domaine de $f(x) = \\frac{1}{x-3}$.',['$x\\neq 3$','$x\\neq -3$','$x>3$','all reals'],0,
+  ['The denominator cannot be zero','$x-3=0 \\Rightarrow x=3$ is excluded'],
+  ['Le dénominateur ne peut pas être nul','$x-3=0 \\Rightarrow x=3$ est exclu'],
+  ['$x\\neq 3$','$x\\neq -3$','$x>3$','tous les réels']);
+add('func',2,'If $f(x)=x-1$ and $g(x)=x^2$, find $(g\\circ f)(3)$.','Si $f(x)=x-1$ et $g(x)=x^2$, trouvez $(g\\circ f)(3)$.',['4','9','2','6'],0,
+  ['First $f(3) = 3-1 = 2$','Then $g(2) = 2^2 = 4$'],
+  ['D\'abord $f(3) = 3-1 = 2$','Ensuite $g(2) = 2^2 = 4$']);
+add('func',3,'Find the inverse of $f(x) = 3x - 2$.','Trouvez la fonction réciproque de $f(x) = 3x - 2$.',['$\\frac{x+2}{3}$','$\\frac{x-2}{3}$','$3x+2$','$\\frac{x}{3}+2$'],0,
+  ['Let $y=3x-2$, swap $x,y$: $x=3y-2$','Solve for $y$: $y=\\frac{x+2}{3}$'],
+  ['Posez $y=3x-2$, échangez $x$ et $y$\u00A0: $x=3y-2$','Résolvez pour $y$\u00A0: $y=\\frac{x+2}{3}$']);
+add('func',3,'Find the range of $f(x) = -x^2 + 4$.','Trouvez l\'image de $f(x) = -x^2 + 4$.',['$y\\le 4$','$y\\ge 4$','all reals','$y\\le -4$'],0,
+  ['This is a downward parabola with vertex at $(0,4)$','Maximum value is $4$, so range is $y\\le4$'],
+  ['C\'est une parabole tournée vers le bas, de sommet $(0,4)$','La valeur maximale est $4$, donc l\'image est $y\\le4$'],
+  ['$y\\le 4$','$y\\ge 4$','tous les réels','$y\\le -4$']);
+add('func',4,'Find the vertical asymptote(s) of $f(x)=\\frac{x+1}{x^2-4}$.','Trouvez la ou les asymptote(s) verticale(s) de $f(x)=\\frac{x+1}{x^2-4}$.',['$x=2,\\,-2$','$x=-1$','$x=4,\\,-4$','$x=2$ only'],0,
+  ['Vertical asymptotes occur where the denominator is $0$ (and numerator isn\'t)','$x^2-4=0 \\Rightarrow x=\\pm2$'],
+  ['Les asymptotes verticales apparaissent là où le dénominateur vaut $0$ (et le numérateur non)','$x^2-4=0 \\Rightarrow x=\\pm2$'],
+  ['$x=2,\\,-2$','$x=-1$','$x=4,\\,-4$','$x=2$ uniquement']);
+add('func',4,'Find the domain of $f(x) = \\sqrt{x-2}$.','Trouvez le domaine de $f(x) = \\sqrt{x-2}$.',['$x\\ge 2$','$x>2$','$x\\le 2$','all reals'],0,
+  ['The expression under the root must be $\\ge0$','$x-2\\ge0 \\Rightarrow x\\ge2$'],
+  ['L\'expression sous la racine doit être $\\ge0$','$x-2\\ge0 \\Rightarrow x\\ge2$'],
+  ['$x\\ge 2$','$x>2$','$x\\le 2$','tous les réels']);
+add('func',5,'Given $f(x)=e^x$ and $g(x)=\\ln x$, evaluate $(f\\circ g)(5)$.','Sachant $f(x)=e^x$ et $g(x)=\\ln x$, calculez $(f\\circ g)(5)$.',['5','1','$e^5$','$\\ln 5$'],0,
+  ['$(f\\circ g)(5) = f(\\ln 5) = e^{\\ln 5}$','Since $e^{\\ln x}=x$, this equals $5$'],
+  ['$(f\\circ g)(5) = f(\\ln 5) = e^{\\ln 5}$','Puisque $e^{\\ln x}=x$, cela vaut $5$']);
+add('func',5,'Find the horizontal asymptote of $f(x)=\\frac{3x^2+2}{x^2-5}$.','Trouvez l\'asymptote horizontale de $f(x)=\\frac{3x^2+2}{x^2-5}$.',['$y=3$','$y=0$','$y=2$','none'],0,
+  ['Degrees of numerator and denominator match','The asymptote is the ratio of leading coefficients: $\\frac{3}{1}=3$'],
+  ['Les degrés du numérateur et du dénominateur sont égaux','L\'asymptote est le rapport des coefficients dominants\u00A0: $\\frac{3}{1}=3$'],
+  ['$y=3$','$y=0$','$y=2$','aucune']);
+
+/* ---- Geometry & Space ---- */
+add('geo',1,'Find the area of a rectangle with sides $5$ and $8$.','Trouvez l\'aire d\'un rectangle de côtés $5$ et $8$.',['40','13','45','35'],0,
+  ['Area $= \\text{length}\\times\\text{width}$','$= 5\\times8 = 40$'],
+  ['Aire $= \\text{longueur}\\times\\text{largeur}$','$= 5\\times8 = 40$']);
+add('geo',1,'Find the perimeter of a square with side $6$.','Trouvez le périmètre d\'un carré de côté $6$.',['24','36','12','18'],0,
+  ['Perimeter $= 4\\times\\text{side}$','$= 4\\times6 = 24$'],
+  ['Périmètre $= 4\\times\\text{côté}$','$= 4\\times6 = 24$']);
+add('geo',2,'Find the area of a circle with radius $7$.','Trouvez l\'aire d\'un cercle de rayon $7$.',['$49\\pi$','$14\\pi$','$7\\pi$','$98\\pi$'],0,
+  ['Area $=\\pi r^2$','$=\\pi(7)^2 = 49\\pi$'],
+  ['Aire $=\\pi r^2$','$=\\pi(7)^2 = 49\\pi$']);
+add('geo',2,'Find the volume of a cube with side $4$.','Trouvez le volume d\'un cube de côté $4$.',['64','16','48','32'],0,
+  ['Volume $= \\text{side}^3$','$= 4^3 = 64$'],
+  ['Volume $= \\text{côté}^3$','$= 4^3 = 64$']);
+add('geo',3,'A right triangle has legs $6$ and $8$. Find the hypotenuse.','Un triangle rectangle a des côtés de $6$ et $8$. Trouvez l\'hypoténuse.',['10','14','48','100'],0,
+  ['Pythagorean theorem: $c=\\sqrt{a^2+b^2}$','$\\sqrt{36+64}=\\sqrt{100}=10$'],
+  ['Théorème de Pythagore\u00A0: $c=\\sqrt{a^2+b^2}$','$\\sqrt{36+64}=\\sqrt{100}=10$']);
+add('geo',3,'Find the volume of a cylinder with radius $3$ and height $10$.','Trouvez le volume d\'un cylindre de rayon $3$ et de hauteur $10$.',['$90\\pi$','$30\\pi$','$60\\pi$','$900\\pi$'],0,
+  ['Volume $=\\pi r^2 h$','$=\\pi(9)(10)=90\\pi$'],
+  ['Volume $=\\pi r^2 h$','$=\\pi(9)(10)=90\\pi$']);
+add('geo',4,'Find the volume of a sphere with radius $3$.','Trouvez le volume d\'une sphère de rayon $3$.',['$36\\pi$','$12\\pi$','$27\\pi$','$108\\pi$'],0,
+  ['Volume $=\\frac{4}{3}\\pi r^3$','$=\\frac{4}{3}\\pi(27)=36\\pi$'],
+  ['Volume $=\\frac{4}{3}\\pi r^3$','$=\\frac{4}{3}\\pi(27)=36\\pi$']);
+add('geo',4,'Find the surface area of a cube with edge $5$.','Trouvez l\'aire de la surface d\'un cube d\'arête $5$.',['150','125','100','75'],0,
+  ['Surface area $=6\\times\\text{edge}^2$','$=6\\times25=150$'],
+  ['Aire de la surface $=6\\times\\text{arête}^2$','$=6\\times25=150$']);
+add('geo',5,'A cone has radius $5$ and height $12$. Find its total surface area.','Un cône a un rayon de $5$ et une hauteur de $12$. Trouvez son aire totale.',['$90\\pi$','$65\\pi$','$25\\pi$','$78\\pi$'],0,
+  ['Slant height: $l=\\sqrt{5^2+12^2}=13$','Total SA $=\\pi r l+\\pi r^2 = 65\\pi+25\\pi=90\\pi$'],
+  ['Apothème\u00A0: $l=\\sqrt{5^2+12^2}=13$','Aire totale $=\\pi r l+\\pi r^2 = 65\\pi+25\\pi=90\\pi$']);
+add('geo',5,'Find the distance between $(1,2,3)$ and $(4,6,15)$ in space.','Trouvez la distance entre $(1,2,3)$ et $(4,6,15)$ dans l\'espace.',['13','14','12','15'],0,
+  ['$d=\\sqrt{(4-1)^2+(6-2)^2+(15-3)^2}$','$=\\sqrt{9+16+144}=\\sqrt{169}=13$'],
+  ['$d=\\sqrt{(4-1)^2+(6-2)^2+(15-3)^2}$','$=\\sqrt{9+16+144}=\\sqrt{169}=13$']);
+
+/* ---- Trigonometry ---- */
+add('trig',1,'What is $\\sin(30^\\circ)$?','Combien vaut $\\sin(30^\\circ)$\u00A0?',['$\\frac12$','$\\frac{\\sqrt2}{2}$','$\\frac{\\sqrt3}{2}$','$1$'],0,
+  ['This is a standard angle value','$\\sin(30^\\circ)=\\frac12$'],
+  ['C\'est une valeur d\'angle remarquable','$\\sin(30^\\circ)=\\frac12$']);
+add('trig',1,'What is $\\cos(0^\\circ)$?','Combien vaut $\\cos(0^\\circ)$\u00A0?',['1','0','-1','$\\frac12$'],0,
+  ['At $0^\\circ$ the point on the unit circle is $(1,0)$','So $\\cos(0^\\circ)=1$'],
+  ['À $0^\\circ$, le point sur le cercle trigonométrique est $(1,0)$','Donc $\\cos(0^\\circ)=1$']);
+add('trig',2,'What is $\\tan(45^\\circ)$?','Combien vaut $\\tan(45^\\circ)$\u00A0?',['1','0','undefined','$\\sqrt2$'],0,
+  ['$\\tan(45^\\circ)=\\frac{\\sin45^\\circ}{\\cos45^\\circ}$','Both equal $\\frac{\\sqrt2}{2}$, so the ratio is $1$'],
+  ['$\\tan(45^\\circ)=\\frac{\\sin45^\\circ}{\\cos45^\\circ}$','Les deux valent $\\frac{\\sqrt2}{2}$, donc le rapport est $1$'],
+  ['1','0','indéfini','$\\sqrt2$']);
+add('trig',2,'In a right triangle, the opposite side is $3$ and hypotenuse is $5$. Find $\\sin(\\theta)$.','Dans un triangle rectangle, le côté opposé vaut $3$ et l\'hypoténuse $5$. Trouvez $\\sin(\\theta)$.',['$\\frac35$','$\\frac45$','$\\frac34$','$\\frac53$'],0,
+  ['$\\sin(\\theta)=\\frac{\\text{opposite}}{\\text{hypotenuse}}$','$=\\frac35$'],
+  ['$\\sin(\\theta)=\\frac{\\text{opposé}}{\\text{hypoténuse}}$','$=\\frac35$']);
+add('trig',3,'Convert $180^\\circ$ to radians.','Convertissez $180^\\circ$ en radians.',['$\\pi$','$2\\pi$','$\\frac{\\pi}{2}$','$\\pi/4$'],0,
+  ['Use $\\text{radians} = \\text{degrees}\\times\\frac{\\pi}{180}$','$180\\times\\frac{\\pi}{180}=\\pi$'],
+  ['Utilisez $\\text{radians} = \\text{degrés}\\times\\frac{\\pi}{180}$','$180\\times\\frac{\\pi}{180}=\\pi$']);
+add('trig',3,'Find the exact value of $\\sin(60^\\circ)$.','Trouvez la valeur exacte de $\\sin(60^\\circ)$.',['$\\frac{\\sqrt3}{2}$','$\\frac12$','$\\frac{\\sqrt2}{2}$','1'],0,
+  ['This is a standard unit-circle value','$\\sin(60^\\circ)=\\frac{\\sqrt3}{2}$'],
+  ['C\'est une valeur remarquable du cercle trigonométrique','$\\sin(60^\\circ)=\\frac{\\sqrt3}{2}$']);
+add('trig',4,'Solve $\\sin\\theta = 0.5$ for $\\theta \\in [0^\\circ, 360^\\circ)$.','Résolvez $\\sin\\theta = 0.5$ pour $\\theta \\in [0^\\circ, 360^\\circ)$.',['$30^\\circ, 150^\\circ$','$30^\\circ, 330^\\circ$','$60^\\circ, 120^\\circ$','$150^\\circ, 210^\\circ$'],0,
+  ['Reference angle is $30^\\circ$','Sine is positive in QI and QII: $30^\\circ$ and $180^\\circ-30^\\circ=150^\\circ$'],
+  ['L\'angle de référence est $30^\\circ$','Le sinus est positif dans les quadrants I et II\u00A0: $30^\\circ$ et $180^\\circ-30^\\circ=150^\\circ$']);
+add('trig',4,'Simplify $\\sin^2(x) + \\cos^2(x)$.','Simplifiez $\\sin^2(x) + \\cos^2(x)$.',['1','0','2','$\\sin(2x)$'],0,
+  ['This is the Pythagorean identity','It always equals $1$, for any $x$'],
+  ['C\'est l\'identité de Pythagore','Elle vaut toujours $1$, quel que soit $x$']);
+add('trig',5,'Given $\\sin x = \\frac35$, $\\cos x=\\frac45$, find $\\sin(2x)$.','Sachant $\\sin x = \\frac35$ et $\\cos x=\\frac45$, trouvez $\\sin(2x)$.',['$\\frac{24}{25}$','$\\frac{12}{25}$','$\\frac{7}{25}$','$\\frac{6}{5}$'],0,
+  ['Double angle formula: $\\sin(2x) = 2\\sin x\\cos x$','$=2\\cdot\\frac35\\cdot\\frac45=\\frac{24}{25}$'],
+  ['Formule de l\'angle double\u00A0: $\\sin(2x) = 2\\sin x\\cos x$','$=2\\cdot\\frac35\\cdot\\frac45=\\frac{24}{25}$']);
+add('trig',5,'Solve $2\\cos^2 x - 1 = 0$ for $x \\in [0, 2\\pi)$.','Résolvez $2\\cos^2 x - 1 = 0$ pour $x \\in [0, 2\\pi)$.',['$\\frac{\\pi}{4},\\frac{3\\pi}{4},\\frac{5\\pi}{4},\\frac{7\\pi}{4}$','$\\frac{\\pi}{2},\\frac{3\\pi}{2}$','$0,\\pi$','$\\frac{\\pi}{3},\\frac{2\\pi}{3}$'],0,
+  ['$\\cos^2x=\\frac12 \\Rightarrow \\cos x = \\pm\\frac{\\sqrt2}{2}$','This occurs at $\\frac{\\pi}{4}, \\frac{3\\pi}{4}, \\frac{5\\pi}{4}, \\frac{7\\pi}{4}$'],
+  ['$\\cos^2x=\\frac12 \\Rightarrow \\cos x = \\pm\\frac{\\sqrt2}{2}$','Cela se produit en $\\frac{\\pi}{4}, \\frac{3\\pi}{4}, \\frac{5\\pi}{4}, \\frac{7\\pi}{4}$']);
+
+/* ---- Calculus ---- */
+add('calc',1,'Find the derivative of $f(x) = x^3$.','Trouvez la dérivée de $f(x) = x^3$.',['$3x^2$','$x^2$','$3x$','$x^3/3$'],0,
+  ['Power rule: $\\frac{d}{dx}x^n = nx^{n-1}$','With $n=3$: $3x^2$'],
+  ['Règle de la puissance\u00A0: $\\frac{d}{dx}x^n = nx^{n-1}$','Avec $n=3$\u00A0: $3x^2$']);
+add('calc',1,'Find the derivative of $f(x) = 5x + 7$.','Trouvez la dérivée de $f(x) = 5x + 7$.',['5','7','$5x$','0'],0,
+  ['The derivative of $5x$ is $5$','The derivative of a constant ($7$) is $0$, so the result is $5$'],
+  ['La dérivée de $5x$ est $5$','La dérivée d\'une constante ($7$) est $0$, donc le résultat est $5$']);
+add('calc',2,'Find the derivative of $f(x) = x^2 + 3x - 5$.','Trouvez la dérivée de $f(x) = x^2 + 3x - 5$.',['$2x+3$','$x+3$','$2x-3$','$2x+3x$'],0,
+  ['Differentiate term by term','$\\frac{d}{dx}x^2=2x$, $\\frac{d}{dx}3x=3$, $\\frac{d}{dx}(-5)=0$'],
+  ['Dérivez terme à terme','$\\frac{d}{dx}x^2=2x$, $\\frac{d}{dx}3x=3$, $\\frac{d}{dx}(-5)=0$']);
+add('calc',2,'Evaluate $\\lim_{x\\to2}\\frac{x^2-4}{x-2}$.','Calculez $\\lim_{x\\to2}\\frac{x^2-4}{x-2}$.',['4','0','2','undefined'],0,
+  ['Factor the numerator: $x^2-4=(x-2)(x+2)$','Cancel: $\\lim_{x\\to2}(x+2)=4$'],
+  ['Factorisez le numérateur\u00A0: $x^2-4=(x-2)(x+2)$','Simplifiez\u00A0: $\\lim_{x\\to2}(x+2)=4$'],
+  ['4','0','2','indéfini']);
+add('calc',3,'Differentiate $f(x) = x^2\\sin(x)$.','Dérivez $f(x) = x^2\\sin(x)$.',['$2x\\sin x + x^2\\cos x$','$2x\\cos x$','$x^2\\cos x$','$2x\\sin x - x^2\\cos x$'],0,
+  ['Use the product rule: $(uv)\'=u\'v+uv\'$','With $u=x^2,\\,v=\\sin x$: $2x\\sin x + x^2\\cos x$'],
+  ['Utilisez la règle du produit\u00A0: $(uv)\'=u\'v+uv\'$','Avec $u=x^2,\\,v=\\sin x$\u00A0: $2x\\sin x + x^2\\cos x$']);
+add('calc',3,'Evaluate $\\int 3x^2\\,dx$.','Calculez $\\int 3x^2\\,dx$.',['$x^3+C$','$3x^3+C$','$x^3/3+C$','$6x+C$'],0,
+  ['Use the power rule for integration: $\\int x^n dx=\\frac{x^{n+1}}{n+1}+C$','$\\int3x^2dx = 3\\cdot\\frac{x^3}{3}+C=x^3+C$'],
+  ['Utilisez la règle de puissance pour l\'intégration\u00A0: $\\int x^n dx=\\frac{x^{n+1}}{n+1}+C$','$\\int3x^2dx = 3\\cdot\\frac{x^3}{3}+C=x^3+C$']);
+add('calc',4,'Differentiate $f(x) = (3x+1)^4$.','Dérivez $f(x) = (3x+1)^4$.',['$12(3x+1)^3$','$4(3x+1)^3$','$(3x+1)^3$','$12(3x+1)^4$'],0,
+  ['Use the chain rule: $\\frac{d}{dx}u^4=4u^3\\cdot u\'$','With $u=3x+1,\\;u\'=3$: $4(3x+1)^3\\cdot3=12(3x+1)^3$'],
+  ['Utilisez la règle de dérivation en chaîne\u00A0: $\\frac{d}{dx}u^4=4u^3\\cdot u\'$','Avec $u=3x+1,\\;u\'=3$\u00A0: $4(3x+1)^3\\cdot3=12(3x+1)^3$']);
+add('calc',4,'Evaluate $\\int_0^2 (2x+1)\\,dx$.','Calculez $\\int_0^2 (2x+1)\\,dx$.',['6','4','8','10'],0,
+  ['Antiderivative: $x^2+x$','Evaluate: $(4+2)-(0+0)=6$'],
+  ['Primitive\u00A0: $x^2+x$','Évaluez\u00A0: $(4+2)-(0+0)=6$']);
+add('calc',5,'Given $xy + y^2 = 10$, find $\\frac{dy}{dx}$ (implicit differentiation).','Sachant $xy + y^2 = 10$, trouvez $\\frac{dy}{dx}$ (dérivation implicite).',['$-\\frac{y}{x+2y}$','$\\frac{y}{x+2y}$','$-\\frac{x}{2y}$','$\\frac{-2y}{x}$'],0,
+  ['Differentiate both sides: $y + xy\' + 2yy\' = 0$','Solve for $y\'$: $y\'(x+2y) = -y \\Rightarrow y\' = -\\frac{y}{x+2y}$'],
+  ['Dérivez les deux côtés\u00A0: $y + xy\' + 2yy\' = 0$','Résolvez pour $y\'$\u00A0: $y\'(x+2y) = -y \\Rightarrow y\' = -\\frac{y}{x+2y}$']);
+add('calc',5,'Evaluate $\\int x e^x\\,dx$.','Calculez $\\int x e^x\\,dx$.',['$e^x(x-1)+C$','$xe^x+C$','$e^x+C$','$\\frac{x^2}{2}e^x+C$'],0,
+  ['Integration by parts: $u=x,\\,dv=e^xdx \\Rightarrow du=dx,\\,v=e^x$','$\\int xe^xdx = xe^x-\\int e^xdx = xe^x-e^x+C=e^x(x-1)+C$'],
+  ['Intégration par parties\u00A0: $u=x,\\,dv=e^xdx \\Rightarrow du=dx,\\,v=e^x$','$\\int xe^xdx = xe^x-\\int e^xdx = xe^x-e^x+C=e^x(x-1)+C$']);
+
+/* ---- Extra questions: Arithmetic ---- */
+add('arith',1,'What is $9 \\times 7$?','Combien font $9 \\times 7$\u00A0?',['63','56','54','72'],0,
+  ['Break it up: $9\\times7 = 9\\times(10-3)$','$=90-27=63$'],
+  ['Décomposons\u00A0: $9\\times7 = 9\\times(10-3)$','$=90-27=63$']);
+add('arith',2,'What is $18\\%$ of $150$?','Combien font $18\\%$ de $150$\u00A0?',['27','25','30','18'],0,
+  ['$18\\% = \\frac{18}{100}$','$\\frac{18}{100}\\times150=27$'],
+  ['$18\\% = \\frac{18}{100}$','$\\frac{18}{100}\\times150=27$']);
+add('arith',3,'Simplify $\\frac{2}{5} \\times \\frac{15}{8}$.','Simplifiez $\\frac{2}{5} \\times \\frac{15}{8}$.',['$\\frac34$','$\\frac{17}{13}$','$\\frac23$','$\\frac{30}{8}$'],0,
+  ['Multiply numerators and denominators: $\\frac{2\\times15}{5\\times8}=\\frac{30}{40}$','Simplify: $\\frac{30}{40}=\\frac34$'],
+  ['Multipliez numérateurs et dénominateurs\u00A0: $\\frac{2\\times15}{5\\times8}=\\frac{30}{40}$','Simplifiez\u00A0: $\\frac{30}{40}=\\frac34$']);
+add('arith',4,'Find $\\text{lcm}(6, 8)$.','Trouvez $\\text{ppcm}(6, 8)$.',['24','48','14','2'],0,
+  ['$6=2\\times3$, $\\;8=2^3$','$\\text{lcm}=2^3\\times3=24$'],
+  ['$6=2\\times3$, $\\;8=2^3$','$\\text{ppcm}=2^3\\times3=24$']);
+add('arith',5,'What is $3^4 \\bmod 5$?','Combien vaut $3^4 \\bmod 5$\u00A0?',['1','3','4','0'],0,
+  ['$3^4=81$','$81=16\\times5+1$, so the remainder is $1$'],
+  ['$3^4=81$','$81=16\\times5+1$, donc le reste est $1$']);
+
+/* ---- Extra questions: Algebra ---- */
+add('alg',1,'Solve for $x$: $x - 4 = 9$.','Résolvez $x - 4 = 9$.',['13','5','-5','36'],0,
+  ['Add $4$ to both sides','$x = 9+4 = 13$'],
+  ['Ajoutez $4$ des deux côtés','$x = 9+4 = 13$']);
+add('alg',2,'Simplify $4(x+2) - 3x$.','Simplifiez $4(x+2) - 3x$.',['$x+8$','$7x+2$','$x+2$','$4x+5$'],0,
+  ['Distribute: $4x+8-3x$','Combine like terms: $x+8$'],
+  ['Distribuez\u00A0: $4x+8-3x$','Regroupez les termes semblables\u00A0: $x+8$']);
+add('alg',3,'Solve $x^2 = 49$.','Résolvez $x^2 = 49$.',['$x=\\pm7$','$x=7$','$x=49$','$x=\\pm24.5$'],0,
+  ['Take the square root of both sides','$x=\\pm\\sqrt{49}=\\pm7$'],
+  ['Prenez la racine carrée des deux côtés','$x=\\pm\\sqrt{49}=\\pm7$']);
+add('alg',4,'Solve the system $2x+y=7$, $x-y=2$.','Résolvez le système $2x+y=7$, $x-y=2$.',['$x=3,\\ y=1$','$x=1,\\ y=3$','$x=2,\\ y=3$','$x=3,\\ y=-1$'],0,
+  ['Add the equations: $3x=9 \\Rightarrow x=3$','Substitute: $3-y=2 \\Rightarrow y=1$'],
+  ['Additionnez les équations\u00A0: $3x=9 \\Rightarrow x=3$','Remplacez\u00A0: $3-y=2 \\Rightarrow y=1$']);
+add('alg',5,'Solve $3^{x} = 81$.','Résolvez $3^{x} = 81$.',['4','3','27','5'],0,
+  ['Write $81$ as a power of $3$: $81=3^4$','So $x=4$'],
+  ['Écrivez $81$ comme une puissance de $3$\u00A0: $81=3^4$','Donc $x=4$']);
+
+/* ---- Extra questions: Functions ---- */
+add('func',1,'If $f(x) = x - 5$, find $f(10)$.','Si $f(x) = x - 5$, trouvez $f(10)$.',['5','15','-5','50'],0,
+  ['Substitute $x=10$: $f(10)=10-5$','$=5$'],
+  ['Remplacez $x=10$\u00A0: $f(10)=10-5$','$=5$']);
+add('func',2,'If $f(x) = 2x$ and $g(x) = x+3$, find $(f\\circ g)(2)$.','Si $f(x) = 2x$ et $g(x) = x+3$, trouvez $(f\\circ g)(2)$.',['10','7','5','4'],0,
+  ['First $g(2)=2+3=5$','Then $f(5)=2\\times5=10$'],
+  ['D\'abord $g(2)=2+3=5$','Ensuite $f(5)=2\\times5=10$']);
+add('func',3,'Find the inverse of $f(x) = \\frac{x}{2} + 1$.','Trouvez la fonction réciproque de $f(x) = \\frac{x}{2} + 1$.',['$2x-2$','$2x+2$','$\\frac{x-1}{2}$','$\\frac{x}{2}-1$'],0,
+  ['Let $y=\\frac{x}{2}+1$, swap $x,y$: $x=\\frac{y}{2}+1$','Solve for $y$: $y=2(x-1)=2x-2$'],
+  ['Posez $y=\\frac{x}{2}+1$, échangez $x$ et $y$\u00A0: $x=\\frac{y}{2}+1$','Résolvez pour $y$\u00A0: $y=2(x-1)=2x-2$']);
+add('func',4,'Find the domain of $f(x) = \\frac{1}{\\sqrt{x-4}}$.','Trouvez le domaine de $f(x) = \\frac{1}{\\sqrt{x-4}}$.',['$x>4$','$x\\ge4$','$x<4$','$x\\neq4$'],0,
+  ['The expression under the root must be positive (it\'s in a denominator, so it can\'t be $0$ either)','$x-4>0 \\Rightarrow x>4$'],
+  ['L\'expression sous la racine doit être strictement positive (elle est au dénominateur, donc ne peut pas être nulle)','$x-4>0 \\Rightarrow x>4$']);
+add('func',5,'Given $f(x) = \\ln(x)$ and $g(x)=x^2$, find $(g\\circ f)(e)$.','Sachant $f(x) = \\ln(x)$ et $g(x)=x^2$, trouvez $(g\\circ f)(e)$.',['1','$e$','$e^2$','0'],0,
+  ['First $f(e)=\\ln(e)=1$','Then $g(1)=1^2=1$'],
+  ['D\'abord $f(e)=\\ln(e)=1$','Ensuite $g(1)=1^2=1$']);
+
+/* ---- Extra questions: Geometry & Space ---- */
+add('geo',1,'Find the area of a triangle with base $10$ and height $6$.','Trouvez l\'aire d\'un triangle de base $10$ et de hauteur $6$.',['30','60','16','20'],0,
+  ['Area $= \\frac12\\times\\text{base}\\times\\text{height}$','$=\\frac12\\times10\\times6=30$'],
+  ['Aire $= \\frac12\\times\\text{base}\\times\\text{hauteur}$','$=\\frac12\\times10\\times6=30$']);
+add('geo',2,'Find the circumference of a circle with radius $5$ (use $\\pi$).','Trouvez la circonférence d\'un cercle de rayon $5$ (utilisez $\\pi$).',['$10\\pi$','$5\\pi$','$25\\pi$','$20\\pi$'],0,
+  ['Circumference $=2\\pi r$','$=2\\pi(5)=10\\pi$'],
+  ['Circonférence $=2\\pi r$','$=2\\pi(5)=10\\pi$']);
+add('geo',3,'A rectangular prism has dimensions $3\\times4\\times5$. Find its volume.','Un pavé droit a pour dimensions $3\\times4\\times5$. Trouvez son volume.',['60','12','47','120'],0,
+  ['Volume $= \\text{length}\\times\\text{width}\\times\\text{height}$','$=3\\times4\\times5=60$'],
+  ['Volume $= \\text{longueur}\\times\\text{largeur}\\times\\text{hauteur}$','$=3\\times4\\times5=60$']);
+add('geo',4,'Find the surface area of a sphere with radius $4$.','Trouvez l\'aire de la surface d\'une sphère de rayon $4$.',['$64\\pi$','$16\\pi$','$32\\pi$','$256\\pi$'],0,
+  ['Surface area $=4\\pi r^2$','$=4\\pi(16)=64\\pi$'],
+  ['Aire de la surface $=4\\pi r^2$','$=4\\pi(16)=64\\pi$']);
+add('geo',5,'Find the volume of a square pyramid with base side $6$ and height $10$.','Trouvez le volume d\'une pyramide à base carrée de côté $6$ et de hauteur $10$.',['120','360','60','216'],0,
+  ['Volume $=\\frac13\\times\\text{base area}\\times\\text{height}$','Base area $=6^2=36$, so $V=\\frac13\\times36\\times10=120$'],
+  ['Volume $=\\frac13\\times\\text{aire de la base}\\times\\text{hauteur}$','Aire de la base $=6^2=36$, donc $V=\\frac13\\times36\\times10=120$']);
+
+/* ---- Extra questions: Trigonometry ---- */
+add('trig',1,'What is $\\sin(90^\\circ)$?','Combien vaut $\\sin(90^\\circ)$\u00A0?',['1','0','-1','$\\frac12$'],0,
+  ['At $90^\\circ$ the point on the unit circle is $(0,1)$','So $\\sin(90^\\circ)=1$'],
+  ['À $90^\\circ$, le point sur le cercle trigonométrique est $(0,1)$','Donc $\\sin(90^\\circ)=1$']);
+add('trig',2,'In a right triangle, the adjacent side is $4$ and hypotenuse is $5$. Find $\\cos(\\theta)$.','Dans un triangle rectangle, le côté adjacent vaut $4$ et l\'hypoténuse $5$. Trouvez $\\cos(\\theta)$.',['$\\frac45$','$\\frac35$','$\\frac54$','$\\frac34$'],0,
+  ['$\\cos(\\theta)=\\frac{\\text{adjacent}}{\\text{hypotenuse}}$','$=\\frac45$'],
+  ['$\\cos(\\theta)=\\frac{\\text{adjacent}}{\\text{hypoténuse}}$','$=\\frac45$']);
+add('trig',3,'Convert $\\frac{\\pi}{3}$ radians to degrees.','Convertissez $\\frac{\\pi}{3}$ radians en degrés.',['$60^\\circ$','$45^\\circ$','$90^\\circ$','$30^\\circ$'],0,
+  ['Use $\\text{degrees}=\\text{radians}\\times\\frac{180}{\\pi}$','$\\frac{\\pi}{3}\\times\\frac{180}{\\pi}=60^\\circ$'],
+  ['Utilisez $\\text{degrés}=\\text{radians}\\times\\frac{180}{\\pi}$','$\\frac{\\pi}{3}\\times\\frac{180}{\\pi}=60^\\circ$']);
+add('trig',4,'Simplify $\\frac{\\sin(x)}{\\cos(x)}$.','Simplifiez $\\frac{\\sin(x)}{\\cos(x)}$.',['$\\tan(x)$','$\\cot(x)$','$1$','$\\sec(x)$'],0,
+  ['This is the definition of tangent','$\\frac{\\sin(x)}{\\cos(x)}=\\tan(x)$'],
+  ['C\'est la définition de la tangente','$\\frac{\\sin(x)}{\\cos(x)}=\\tan(x)$']);
+add('trig',5,'Given $\\cos x = \\frac{1}{2}$ for $x$ in Quadrant I, find $\\cos(2x)$.','Sachant $\\cos x = \\frac{1}{2}$ pour $x$ dans le premier quadrant, trouvez $\\cos(2x)$.',['$-\\frac12$','$\\frac12$','$\\frac14$','$-1$'],0,
+  ['Double angle formula: $\\cos(2x)=2\\cos^2x-1$','$=2\\left(\\frac12\\right)^2-1=2\\cdot\\frac14-1=-\\frac12$'],
+  ['Formule de l\'angle double\u00A0: $\\cos(2x)=2\\cos^2x-1$','$=2\\left(\\frac12\\right)^2-1=2\\cdot\\frac14-1=-\\frac12$']);
+
+/* ---- Extra questions: Calculus ---- */
+add('calc',1,'Find the derivative of $f(x) = 7$.','Trouvez la dérivée de $f(x) = 7$.',['0','7','1','undefined'],0,
+  ['A constant never changes as $x$ changes','So its derivative is $0$'],
+  ['Une constante ne change jamais lorsque $x$ change','Donc sa dérivée est $0$']);
+add('calc',2,'Find the derivative of $f(x) = 4x^3 - 2x$.','Trouvez la dérivée de $f(x) = 4x^3 - 2x$.',['$12x^2-2$','$4x^2-2$','$12x^2-2x$','$3x^2-2$'],0,
+  ['Differentiate term by term: $\\frac{d}{dx}4x^3=12x^2$, $\\frac{d}{dx}2x=2$','$f\'(x)=12x^2-2$'],
+  ['Dérivez terme à terme\u00A0: $\\frac{d}{dx}4x^3=12x^2$, $\\frac{d}{dx}2x=2$','$f\'(x)=12x^2-2$']);
+add('calc',3,'Evaluate $\\int (4x^3 + 2x) \\, dx$.','Calculez $\\int (4x^3 + 2x) \\, dx$.',['$x^4+x^2+C$','$4x^4+2x^2+C$','$12x^2+2+C$','$x^4+x^2$'],0,
+  ['Integrate term by term: $\\int4x^3dx=x^4$, $\\int2xdx=x^2$','Result: $x^4+x^2+C$'],
+  ['Intégrez terme à terme\u00A0: $\\int4x^3dx=x^4$, $\\int2xdx=x^2$','Résultat\u00A0: $x^4+x^2+C$']);
+add('calc',4,'Find the derivative of $f(x) = \\frac{x^2}{x+1}$ using the quotient rule.','Trouvez la dérivée de $f(x) = \\frac{x^2}{x+1}$ à l\'aide de la règle du quotient.',['$\\frac{x^2+2x}{(x+1)^2}$','$\\frac{2x}{1}$','$\\frac{2x(x+1)}{(x+1)^2}$','$\\frac{x^2}{(x+1)^2}$'],0,
+  ['Quotient rule: $\\left(\\frac{u}{v}\\right)\'=\\frac{u\'v-uv\'}{v^2}$, with $u=x^2,\\,v=x+1$','$=\\frac{2x(x+1)-x^2(1)}{(x+1)^2}=\\frac{x^2+2x}{(x+1)^2}$'],
+  ['Règle du quotient\u00A0: $\\left(\\frac{u}{v}\\right)\'=\\frac{u\'v-uv\'}{v^2}$, avec $u=x^2,\\,v=x+1$','$=\\frac{2x(x+1)-x^2(1)}{(x+1)^2}=\\frac{x^2+2x}{(x+1)^2}$']);
+add('calc',5,'Evaluate $\\int_1^e \\frac{1}{x}\\,dx$.','Calculez $\\int_1^e \\frac{1}{x}\\,dx$.',['1','$e$','0','$e-1$'],0,
+  ['Antiderivative of $\\frac1x$ is $\\ln|x|$','$\\ln(e)-\\ln(1)=1-0=1$'],
+  ['Une primitive de $\\frac1x$ est $\\ln|x|$','$\\ln(e)-\\ln(1)=1-0=1$']);
+
+/* ---- Statistics & Probability ---- */
+add('data',1,'What is the mean of $4, 8, 6, 2$?','Quelle est la moyenne de $4, 8, 6, 2$\u00A0?',['5','6','4','20'],0,
+  ['Add them up: $4+8+6+2=20$','Divide by how many numbers: $20\\div4=5$'],
+  ['Additionnez-les\u00A0: $4+8+6+2=20$','Divisez par le nombre de valeurs\u00A0: $20\\div4=5$']);
+add('data',1,'A coin is flipped once. What is the probability of getting heads?','On lance une pièce une fois. Quelle est la probabilité d\'obtenir face\u00A0?',['$\\frac12$','$\\frac14$','1','0'],0,
+  ['There are 2 equally likely outcomes: heads or tails','$P(\\text{heads})=\\frac12$'],
+  ['Il y a 2 résultats également probables\u00A0: face ou pile','$P(\\text{face})=\\frac12$']);
+add('data',2,'Find the median of $3, 9, 5, 1, 7$.','Trouvez la médiane de $3, 9, 5, 1, 7$.',['5','3','7','9'],0,
+  ['Sort the values: $1,3,5,7,9$','The middle value is $5$'],
+  ['Classez les valeurs\u00A0: $1,3,5,7,9$','La valeur du milieu est $5$']);
+add('data',2,'A standard die is rolled. What is the probability of rolling a $4$?','On lance un dé standard. Quelle est la probabilité d\'obtenir un $4$\u00A0?',['$\\frac16$','$\\frac14$','$\\frac13$','$\\frac12$'],0,
+  ['A die has 6 equally likely outcomes','$P(4)=\\frac16$'],
+  ['Un dé a 6 résultats également probables','$P(4)=\\frac16$']);
+add('data',3,'Find the range of the data set $12, 7, 15, 3, 9$.','Trouvez l\'étendue de l\'ensemble de données $12, 7, 15, 3, 9$.',['12','15','3','9'],0,
+  ['Range $=$ maximum $-$ minimum','$15-3=12$'],
+  ['Étendue $=$ maximum $-$ minimum','$15-3=12$']);
+add('data',3,'Two dice are rolled. What is the probability both show a $6$?','On lance deux dés. Quelle est la probabilité que les deux montrent un $6$\u00A0?',['$\\frac{1}{36}$','$\\frac{1}{12}$','$\\frac16$','$\\frac{2}{36}$'],0,
+  ['The rolls are independent: multiply the probabilities','$\\frac16\\times\\frac16=\\frac{1}{36}$'],
+  ['Les lancers sont indépendants\u00A0: multipliez les probabilités','$\\frac16\\times\\frac16=\\frac{1}{36}$']);
+add('data',4,'A bag has $5$ red and $3$ blue marbles. Find $P(\\text{blue})$.','Un sac contient $5$ billes rouges et $3$ billes bleues. Trouvez $P(\\text{bleue})$.',['$\\frac38$','$\\frac35$','$\\frac58$','$\\frac13$'],0,
+  ['Total marbles: $5+3=8$','$P(\\text{blue})=\\frac38$'],
+  ['Total de billes\u00A0: $5+3=8$','$P(\\text{bleue})=\\frac38$']);
+add('data',4,'Find the population variance of $2, 4, 6, 8$.','Trouvez la variance (population) de $2, 4, 6, 8$.',['5','4','20','2.5'],0,
+  ['Mean $=\\frac{2+4+6+8}{4}=5$','Squared deviations: $9,1,1,9$; average $=\\frac{20}{4}=5$'],
+  ['Moyenne $=\\frac{2+4+6+8}{4}=5$','Écarts au carré\u00A0: $9,1,1,9$\u00A0; moyenne $=\\frac{20}{4}=5$']);
+add('data',5,'A jar has $4$ red and $6$ green candies. Two are drawn without replacement. Find $P(\\text{both red})$.','Un pot contient $4$ bonbons rouges et $6$ verts. On en tire deux sans remise. Trouvez $P(\\text{les deux rouges})$.',['$\\frac{2}{15}$','$\\frac{4}{10}$','$\\frac{1}{15}$','$\\frac{6}{15}$'],0,
+  ['First draw: $P(\\text{red})=\\frac{4}{10}$','Second draw (one red gone): $P(\\text{red})=\\frac39$','Multiply: $\\frac{4}{10}\\times\\frac39=\\frac{12}{90}=\\frac{2}{15}$'],
+  ['Premier tirage\u00A0: $P(\\text{rouge})=\\frac{4}{10}$','Second tirage (un rouge en moins)\u00A0: $P(\\text{rouge})=\\frac39$','Multipliez\u00A0: $\\frac{4}{10}\\times\\frac39=\\frac{12}{90}=\\frac{2}{15}$']);
+add('data',5,'The probability it rains is $0.3$. Find the probability it does NOT rain on either of two independent days.','La probabilité qu\'il pleuve est $0.3$. Trouvez la probabilité qu\'il ne pleuve ni l\'un ni l\'autre de deux jours indépendants.',['0.49','0.7','0.09','0.51'],0,
+  ['$P(\\text{no rain, one day})=1-0.3=0.7$','Independent days: $0.7\\times0.7=0.49$'],
+  ['$P(\\text{pas de pluie, un jour})=1-0.3=0.7$','Jours indépendants\u00A0: $0.7\\times0.7=0.49$']);
+
+/* ---- Sequences & Series ---- */
+add('seq',1,'What is the next term: $2, 4, 6, 8, ?$','Quel est le terme suivant\u00A0: $2, 4, 6, 8, ?$',['10','9','12','11'],0,
+  ['Each term increases by $2$','$8+2=10$'],
+  ['Chaque terme augmente de $2$','$8+2=10$']);
+add('seq',1,'What is the next term: $3, 6, 12, 24, ?$','Quel est le terme suivant\u00A0: $3, 6, 12, 24, ?$',['48','36','30','50'],0,
+  ['Each term doubles the previous one','$24\\times2=48$'],
+  ['Chaque terme est le double du précédent','$24\\times2=48$']);
+add('seq',2,'Find the 10th term of the arithmetic sequence $5, 8, 11, 14, \\ldots$','Trouvez le 10e terme de la suite arithmétique $5, 8, 11, 14, \\ldots$',['32','35','29','41'],0,
+  ['Common difference $d=3$','$a_{10}=a_1+9d=5+27=32$'],
+  ['Raison $d=3$','$a_{10}=a_1+9d=5+27=32$']);
+add('seq',2,'Find the 6th term of the geometric sequence $2, 6, 18, \\ldots$','Trouvez le 6e terme de la suite géométrique $2, 6, 18, \\ldots$',['486','162','1458','54'],0,
+  ['Common ratio $r=3$','$a_6=a_1\\cdot r^5=2\\times243=486$'],
+  ['Raison $r=3$','$a_6=a_1\\cdot r^5=2\\times243=486$']);
+add('seq',3,'Find the sum of the first $10$ positive integers: $1+2+\\cdots+10$.','Trouvez la somme des 10 premiers entiers positifs\u00A0: $1+2+\\cdots+10$.',['55','50','45','100'],0,
+  ['Use $\\frac{n(n+1)}{2}$ with $n=10$','$\\frac{10\\times11}{2}=55$'],
+  ['Utilisez $\\frac{n(n+1)}{2}$ avec $n=10$','$\\frac{10\\times11}{2}=55$']);
+add('seq',3,'Find the sum of the arithmetic series $2+5+8+\\cdots+29$.','Trouvez la somme de la série arithmétique $2+5+8+\\cdots+29$.',['155','150','145','160'],0,
+  ['Number of terms: $\\frac{29-2}{3}+1=10$','Sum $=\\frac{n(a_1+a_n)}{2}=\\frac{10\\times31}{2}=155$'],
+  ['Nombre de termes\u00A0: $\\frac{29-2}{3}+1=10$','Somme $=\\frac{n(a_1+a_n)}{2}=\\frac{10\\times31}{2}=155$']);
+add('seq',4,'Find the sum of the infinite geometric series $1+\\frac12+\\frac14+\\frac18+\\cdots$','Trouvez la somme de la série géométrique infinie $1+\\frac12+\\frac14+\\frac18+\\cdots$',['2','1','4','$\\infty$'],0,
+  ['Use $S=\\frac{a}{1-r}$ with $a=1,\\;r=\\frac12$','$S=\\frac{1}{1-\\frac12}=2$'],
+  ['Utilisez $S=\\frac{a}{1-r}$ avec $a=1,\\;r=\\frac12$','$S=\\frac{1}{1-\\frac12}=2$']);
+add('seq',4,'Find the general term $a_n$ of the arithmetic sequence with $a_1=4$ and $d=5$.','Trouvez le terme général $a_n$ de la suite arithmétique avec $a_1=4$ et $d=5$.',['$a_n=5n-1$','$a_n=4n+5$','$a_n=5n+4$','$a_n=4n-1$'],0,
+  ['Formula: $a_n=a_1+(n-1)d$','$a_n=4+5(n-1)=5n-1$'],
+  ['Formule\u00A0: $a_n=a_1+(n-1)d$','$a_n=4+5(n-1)=5n-1$']);
+add('seq',5,'Find the sum of the first $20$ terms of the arithmetic sequence with $a_1=3$ and $d=4$.','Trouvez la somme des 20 premiers termes de la suite arithmétique avec $a_1=3$ et $d=4$.',['820','800','780','840'],0,
+  ['$a_{20}=3+19\\times4=79$','$S_{20}=\\frac{20(3+79)}{2}=820$'],
+  ['$a_{20}=3+19\\times4=79$','$S_{20}=\\frac{20(3+79)}{2}=820$']);
+add('seq',5,'Express the repeating decimal $0.\\overline{3}$ (i.e. $0.333\\ldots$) as an infinite geometric series sum and find its value.','Exprimez le nombre décimal périodique $0.\\overline{3}$ (c\'est-à-dire $0.333\\ldots$) comme somme d\'une série géométrique infinie et trouvez sa valeur.',['$\\frac13$','$\\frac{3}{10}$','$\\frac19$','$\\frac{3}{100}$'],0,
+  ['Write as a series: $0.3+0.03+0.003+\\cdots$, with $a=0.3,\\,r=0.1$','$S=\\frac{a}{1-r}=\\frac{0.3}{0.9}=\\frac13$'],
+  ['Écrivez-le comme une série\u00A0: $0.3+0.03+0.003+\\cdots$, avec $a=0.3,\\,r=0.1$','$S=\\frac{a}{1-r}=\\frac{0.3}{0.9}=\\frac13$']);
+
+/* ---- Level 6 · Expert additions to existing categories ---- */
+add('arith',6,'How many trailing zeros does $100!$ end in?','Par combien de zéros $100!$ se termine-t-il\u00A0?',['24','20','25','19'],0,
+  ['Count factors of 5: $\\lfloor 100/5\\rfloor + \\lfloor 100/25\\rfloor = 20+4$','$=24$ (factors of 2 are more plentiful, so 5s are the limit)'],
+  ['Comptez les facteurs de 5\u00A0: $\\lfloor 100/5\\rfloor + \\lfloor 100/25\\rfloor = 20+4$','$=24$ (les facteurs de 2 sont plus nombreux, donc les 5 limitent le compte)']);
+add('arith',6,'Find $7^{100} \\bmod 13$.','Trouvez $7^{100} \\bmod 13$.',['9','1','7','3'],0,
+  ['By Fermat\'s little theorem, $7^{12}\\equiv1\\pmod{13}$, and $100=8\\times12+4$','So $7^{100}\\equiv7^4\\equiv 9\\pmod{13}$'],
+  ['Par le petit théorème de Fermat, $7^{12}\\equiv1\\pmod{13}$, et $100=8\\times12+4$','Donc $7^{100}\\equiv7^4\\equiv 9\\pmod{13}$']);
+
+add('alg',6,'The rational fraction $\\frac{X^2}{(X-1)(X-2)(X-3)}$ decomposes into simple elements as:','La fraction rationnelle $\\frac{X^2}{(X-1)(X-2)(X-3)}$ se décompose en éléments simples comme\u00A0:',['$\\frac{1}{2(X-1)}-\\frac{4}{X-2}+\\frac{9}{2(X-3)}$','$\\frac{1}{X-1}+\\frac{1}{X-2}-\\frac{1}{X-3}$','$\\frac{X}{(X-1)(X-2)}-\\frac{4}{X-3}$','$\\frac{1}{2(X-1)}+\\frac{4}{X-2}-\\frac{9}{2(X-3)}$'],0,
+  ['Each factor gives one term: $\\frac{a}{X-1}+\\frac{b}{X-2}+\\frac{c}{X-3}$','Evaluating the numerator at each root gives $a=\\frac12,\\,b=-4,\\,c=\\frac92$'],
+  ['Chaque facteur donne un terme\u00A0: $\\frac{a}{X-1}+\\frac{b}{X-2}+\\frac{c}{X-3}$','En évaluant le numérateur en chaque racine\u00A0: $a=\\frac12,\\,b=-4,\\,c=\\frac92$']);
+add('alg',6,'Solve $3^x = 3^{x-1} + 18$.','Résolvez $3^x = 3^{x-1} + 18$.',['3','2','9','4'],0,
+  ['Rewrite $3^{x-1}=\\frac{3^x}{3}$, so $3^x - \\frac{3^x}{3}=18$','$\\frac{2\\cdot3^x}{3}=18 \\Rightarrow 3^x=27 \\Rightarrow x=3$'],
+  ['Réécrivez $3^{x-1}=\\frac{3^x}{3}$, donc $3^x - \\frac{3^x}{3}=18$','$\\frac{2\\cdot3^x}{3}=18 \\Rightarrow 3^x=27 \\Rightarrow x=3$']);
+
+add('func',6,'Find the critical point of $f(x,y) = x^2+xy+\\frac12y^2-4x-3y$ and classify it.','Trouvez le point critique de $f(x,y) = x^2+xy+\\frac12y^2-4x-3y$ et classifiez-le.',['$(1,2)$, a minimum','$(1,2)$, a saddle point','$(2,1)$, a maximum','$(-1,2)$, a minimum'],0,
+  ['Setting both partial derivatives to zero gives $(x,y)=(1,2)$','The Hessian is $\\begin{pmatrix}2&1\\\\1&1\\end{pmatrix}$, positive definite, so it\'s a minimum'],
+  ['En annulant les deux dérivées partielles\u00A0: $(x,y)=(1,2)$','La hessienne est $\\begin{pmatrix}2&1\\\\1&1\\end{pmatrix}$, définie positive, donc c\'est un minimum']);
+add('func',6,'Given $f(x,y)=\\frac{xy}{x^2+y^2}$ for $(x,y)\\neq(0,0)$, what is $\\lim_{(x,y)\\to(0,0)} f(x,y)$?','Sachant $f(x,y)=\\frac{xy}{x^2+y^2}$ pour $(x,y)\\neq(0,0)$, que vaut $\\lim_{(x,y)\\to(0,0)} f(x,y)$\u00A0?',['It does not exist','$0$','$1$','$\\frac12$'],0,
+  ['Along $y=0$ the limit is $0$; along $y=x$, $f=\\frac{x^2}{2x^2}=\\frac12$','Different paths give different values, so the limit does not exist'],
+  ['Le long de $y=0$, la limite est $0$\u00A0; le long de $y=x$, $f=\\frac{x^2}{2x^2}=\\frac12$','Des chemins différents donnent des valeurs différentes, donc la limite n\'existe pas']);
+
+add('geo',6,'Find the volume of a regular tetrahedron with edge length $6$.','Trouvez le volume d\'un tétraèdre régulier d\'arête $6$.',['$18\\sqrt2$','$36\\sqrt2$','$18\\sqrt3$','$72$'],0,
+  ['Volume $=\\frac{a^3}{6\\sqrt2}$ for edge length $a$','$=\\frac{216}{6\\sqrt2}=18\\sqrt2$'],
+  ['Volume $=\\frac{a^3}{6\\sqrt2}$ pour une arête $a$','$=\\frac{216}{6\\sqrt2}=18\\sqrt2$']);
+add('geo',6,'A regular hexagonal pyramid has base side $4$ and height $9$. Find its volume.','Une pyramide hexagonale régulière a un côté de base $4$ et une hauteur $9$. Trouvez son volume.',['$72\\sqrt3$','$96\\sqrt3$','$48\\sqrt3$','$216$'],0,
+  ['Hexagon base area $=\\frac{3\\sqrt3}{2}s^2=\\frac{3\\sqrt3}{2}(16)=24\\sqrt3$','Volume $=\\frac13\\times24\\sqrt3\\times9=72\\sqrt3$'],
+  ['Aire de la base hexagonale $=\\frac{3\\sqrt3}{2}s^2=\\frac{3\\sqrt3}{2}(16)=24\\sqrt3$','Volume $=\\frac13\\times24\\sqrt3\\times9=72\\sqrt3$']);
+
+add('trig',6,'Solve $\\cos(3x) = \\cos(x)$ for $x \\in [0, 2\\pi)$.','Résolvez $\\cos(3x) = \\cos(x)$ pour $x \\in [0, 2\\pi)$.',['$0,\\frac{\\pi}{2},\\pi,\\frac{3\\pi}{2}$','$0,\\pi$','$\\frac{\\pi}{2},\\frac{3\\pi}{2}$','$0,\\frac{\\pi}{3},\\pi$'],0,
+  ['$\\cos A=\\cos B \\iff A=\\pm B+2k\\pi$: here $3x=\\pm x+2k\\pi$','From $3x=x+2k\\pi$: $x=k\\pi$. From $3x=-x+2k\\pi$: $x=\\frac{k\\pi}{2}$. Combined on $[0,2\\pi)$: $0,\\frac{\\pi}{2},\\pi,\\frac{3\\pi}{2}$'],
+  ['$\\cos A=\\cos B \\iff A=\\pm B+2k\\pi$\u00A0: ici $3x=\\pm x+2k\\pi$','De $3x=x+2k\\pi$\u00A0: $x=k\\pi$. De $3x=-x+2k\\pi$\u00A0: $x=\\frac{k\\pi}{2}$. Sur $[0,2\\pi)$\u00A0: $0,\\frac{\\pi}{2},\\pi,\\frac{3\\pi}{2}$']);
+add('trig',6,'Express $\\sin(3x)$ in terms of $\\sin(x)$.','Exprimez $\\sin(3x)$ en fonction de $\\sin(x)$.',['$3\\sin x - 4\\sin^3 x$','$4\\sin x - 3\\sin^3 x$','$3\\sin x + 4\\sin^3 x$','$\\sin^3 x - 3\\sin x$'],0,
+  ['Write $\\sin(3x)=\\sin(2x+x)=\\sin2x\\cos x+\\cos2x\\sin x$','Expanding with double-angle identities and simplifying gives $3\\sin x - 4\\sin^3x$'],
+  ['Écrivez $\\sin(3x)=\\sin(2x+x)=\\sin2x\\cos x+\\cos2x\\sin x$','En développant avec les identités de l\'angle double\u00A0: $3\\sin x - 4\\sin^3x$']);
+
+add('data',6,'A test correctly flags a disease 95% of the time, and incorrectly flags a healthy person 3% of the time. If 1% of people actually have the disease, find $P(\\text{disease} \\mid \\text{positive test})$.','Un test détecte correctement une maladie dans 95\\% des cas, et signale à tort une personne saine dans 3\\% des cas. Si 1\\% des gens ont réellement la maladie, trouvez $P(\\text{malade} \\mid \\text{test positif})$.',['$\\approx24.2\\%$','$95\\%$','$3\\%$','$\\approx76\\%$'],0,
+  ['Bayes\' theorem: $P(D|+)=\\frac{P(+|D)P(D)}{P(+)}$','$P(+)=0.95(0.01)+0.03(0.99)=0.0392$, so $P(D|+)=\\frac{0.0095}{0.0392}\\approx24.2\\%$'],
+  ['Théorème de Bayes\u00A0: $P(D|+)=\\frac{P(+|D)P(D)}{P(+)}$','$P(+)=0.95(0.01)+0.03(0.99)=0.0392$, donc $P(D|+)=\\frac{0.0095}{0.0392}\\approx24.2\\%$']);
+add('data',6,'A hand of 5 cards is dealt from a standard 52-card deck. Find $P(\\text{exactly 2 aces})$.','On distribue une main de 5 cartes d\'un jeu de 52 cartes. Trouvez $P(\\text{exactement 2 as})$.',['$\\approx3.99\\%$','$\\approx7.7\\%$','$\\approx1.5\\%$','$\\approx15\\%$'],0,
+  ['Choose 2 of the 4 aces and 3 of the remaining 48 cards: $\\binom{4}{2}\\binom{48}{3}$','Divide by all possible hands $\\binom{52}{5}$: $\\approx3.99\\%$'],
+  ['Choisissez 2 des 4 as et 3 des 48 cartes restantes\u00A0: $\\binom{4}{2}\\binom{48}{3}$','Divisez par le nombre total de mains $\\binom{52}{5}$\u00A0: $\\approx3.99\\%$']);
+
+add('calc',6,'Find the degree-3 Taylor expansion of $\\ln(1+e^x)$ at $x=0$.','Trouvez le développement de Taylor à l\'ordre 3 de $\\ln(1+e^x)$ en $x=0$.',['$\\ln2+\\frac{x}{2}+\\frac{x^2}{8}+o(x^3)$','$\\ln2-\\frac{x}{2}+\\frac{x^2}{8}+o(x^3)$','$\\ln2+\\frac{x}{2}-\\frac{x^2}{8}+o(x^3)$','$x+\\frac{x^2}{2}+o(x^3)$'],0,
+  ['At $x=0$: $\\ln(1+e^0)=\\ln2$. The first derivative is $\\frac{e^x}{1+e^x}$, giving $\\frac12$ at $0$','Continuing the expansion gives $\\ln2+\\frac{x}{2}+\\frac{x^2}{8}+o(x^3)$ (the $x^3$ term vanishes)'],
+  ['En $x=0$\u00A0: $\\ln(1+e^0)=\\ln2$. La dérivée première est $\\frac{e^x}{1+e^x}$, valant $\\frac12$ en $0$','En poursuivant le développement\u00A0: $\\ln2+\\frac{x}{2}+\\frac{x^2}{8}+o(x^3)$ (le terme en $x^3$ s\'annule)']);
+add('calc',6,'Evaluate $\\int_0^1 \\sin(\\sqrt{t})\\,dt$.','Calculez $\\int_0^1 \\sin(\\sqrt{t})\\,dt$.',['$2\\sin1-2\\cos1$','$\\sin1-\\cos1$','$2\\cos1-2\\sin1$','$\\frac12\\sin1$'],0,
+  ['Substitute $u=\\sqrt t$, so $t=u^2$, $dt=2u\\,du$: $\\int_0^1 2u\\sin(u)\\,du$','Integrate by parts: $[-2u\\cos u]_0^1+\\int_0^1 2\\cos u\\,du = 2\\sin1-2\\cos1$'],
+  ['Substituez $u=\\sqrt t$, donc $t=u^2$, $dt=2u\\,du$\u00A0: $\\int_0^1 2u\\sin(u)\\,du$','Intégrez par parties\u00A0: $[-2u\\cos u]_0^1+\\int_0^1 2\\cos u\\,du = 2\\sin1-2\\cos1$']);
+
+add('seq',6,'Evaluate $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+2)}$.','Calculez $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+2)}$.',['$\\frac34$','$1$','$\\frac12$','$\\frac23$'],0,
+  ['Partial fractions: $\\frac{1}{k(k+2)}=\\frac12\\left(\\frac1k-\\frac{1}{k+2}\\right)$','The sum telescopes to $\\frac12\\left(1+\\frac12\\right)=\\frac34$'],
+  ['Fractions partielles\u00A0: $\\frac{1}{k(k+2)}=\\frac12\\left(\\frac1k-\\frac{1}{k+2}\\right)$','La somme se télescope en $\\frac12\\left(1+\\frac12\\right)=\\frac34$']);
+add('seq',6,'Find the radius of convergence of $\\sum \\frac{2^n}{3^n+n} x^n$.','Trouvez le rayon de convergence de $\\sum \\frac{2^n}{3^n+n} x^n$.',['$\\frac32$','$\\frac23$','$2$','$3$'],0,
+  ['As $n\\to\\infty$, the ratio of coefficients approaches $\\left(\\frac23\\right)^n$ behavior','$R=\\lim\\frac{a_n}{a_{n+1}}=\\frac32$'],
+  ['Quand $n\\to\\infty$, le rapport des coefficients se comporte comme $\\left(\\frac23\\right)^n$','$R=\\lim\\frac{a_n}{a_{n+1}}=\\frac32$']);
+
+/* ---- Linear Algebra ---- */
+add('linalg',1,'What are the dimensions of the matrix $\\begin{pmatrix}1&2&3\\\\4&5&6\\end{pmatrix}$?','Quelles sont les dimensions de la matrice $\\begin{pmatrix}1&2&3\\\\4&5&6\\end{pmatrix}$\u00A0?',['$2\\times3$','$3\\times2$','$2\\times2$','$6\\times1$'],0,
+  ['Dimensions are given as rows $\\times$ columns','This matrix has $2$ rows and $3$ columns: $2\\times3$'],
+  ['Les dimensions s\'expriment en lignes $\\times$ colonnes','Cette matrice a $2$ lignes et $3$ colonnes\u00A0: $2\\times3$']);
+add('linalg',1,'Add the matrices: $\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix} + \\begin{pmatrix}5&6\\\\7&8\\end{pmatrix}$.','Additionnez les matrices\u00A0: $\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix} + \\begin{pmatrix}5&6\\\\7&8\\end{pmatrix}$.',['$\\begin{pmatrix}6&8\\\\10&12\\end{pmatrix}$','$\\begin{pmatrix}5&12\\\\21&32\\end{pmatrix}$','$\\begin{pmatrix}4&4\\\\4&4\\end{pmatrix}$','$\\begin{pmatrix}6&8\\\\10&11\\end{pmatrix}$'],0,
+  ['Add matching positions one at a time','$1{+}5,\\,2{+}6,\\,3{+}7,\\,4{+}8 \\to \\begin{pmatrix}6&8\\\\10&12\\end{pmatrix}$'],
+  ['Additionnez les positions correspondantes une à une','$1{+}5,\\,2{+}6,\\,3{+}7,\\,4{+}8 \\to \\begin{pmatrix}6&8\\\\10&12\\end{pmatrix}$']);
+add('linalg',2,'Multiply $\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}\\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}$.','Multipliez $\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}\\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}$.',['$\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$','$\\begin{pmatrix}0&0\\\\0&0\\end{pmatrix}$','$\\begin{pmatrix}2&4\\\\6&8\\end{pmatrix}$','$\\begin{pmatrix}1&3\\\\2&4\\end{pmatrix}$'],0,
+  ['The second matrix is the identity matrix $I$','Multiplying any matrix by $I$ leaves it unchanged'],
+  ['La seconde matrice est la matrice identité $I$','Multiplier n\'importe quelle matrice par $I$ la laisse inchangée']);
+add('linalg',2,'What is $2\\times\\begin{pmatrix}1&-1\\\\0&3\\end{pmatrix}$?','Combien vaut $2\\times\\begin{pmatrix}1&-1\\\\0&3\\end{pmatrix}$\u00A0?',['$\\begin{pmatrix}2&-2\\\\0&6\\end{pmatrix}$','$\\begin{pmatrix}2&-1\\\\0&3\\end{pmatrix}$','$\\begin{pmatrix}3&1\\\\2&5\\end{pmatrix}$','$\\begin{pmatrix}1&-1\\\\0&6\\end{pmatrix}$'],0,
+  ['Multiply every entry by the scalar $2$','$2(1),2(-1),2(0),2(3) \\to \\begin{pmatrix}2&-2\\\\0&6\\end{pmatrix}$'],
+  ['Multipliez chaque élément par le scalaire $2$','$2(1),2(-1),2(0),2(3) \\to \\begin{pmatrix}2&-2\\\\0&6\\end{pmatrix}$']);
+add('linalg',3,'Find the determinant of $\\begin{pmatrix}2&3\\\\1&4\\end{pmatrix}$.','Trouvez le déterminant de $\\begin{pmatrix}2&3\\\\1&4\\end{pmatrix}$.',['$5$','$11$','$8$','$-5$'],0,
+  ['For $\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$, determinant $=ad-bc$','$=2(4)-3(1)=8-3=5$'],
+  ['Pour $\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$, déterminant $=ad-bc$','$=2(4)-3(1)=8-3=5$']);
+add('linalg',3,'Find the determinant of $\\begin{pmatrix}1&2\\\\2&4\\end{pmatrix}$. What does the result tell you?','Trouvez le déterminant de $\\begin{pmatrix}1&2\\\\2&4\\end{pmatrix}$. Que révèle ce résultat\u00A0?',['$0$ — the matrix is singular (not invertible)','$4$ — the matrix is invertible','$8$ — the matrix is invertible','$-4$ — the matrix is singular'],0,
+  ['$ad-bc=1(4)-2(2)=4-4=0$','A determinant of $0$ means the matrix has no inverse'],
+  ['$ad-bc=1(4)-2(2)=4-4=0$','Un déterminant nul signifie que la matrice n\'a pas d\'inverse']);
+add('linalg',4,'Are the vectors $(1,0)$ and $(0,1)$ linearly independent in $\\mathbb{R}^2$?','Les vecteurs $(1,0)$ et $(0,1)$ sont-ils linéairement indépendants dans $\\mathbb{R}^2$\u00A0?',['Yes','No','Only if scaled equally','Cannot be determined'],0,
+  ['Neither vector is a multiple of the other','No combination $a(1,0)+b(0,1)=(0,0)$ works unless $a=b=0$, so they\'re independent'],
+  ['Aucun des deux vecteurs n\'est un multiple de l\'autre','Aucune combinaison $a(1,0)+b(0,1)=(0,0)$ ne marche sauf $a=b=0$, donc ils sont indépendants']);
+add('linalg',4,'What is the dimension of $\\mathbb{R}^3$?','Quelle est la dimension de $\\mathbb{R}^3$\u00A0?',['$3$','$2$','$9$','$1$'],0,
+  ['The dimension is the number of vectors in a basis','A standard basis like $(1,0,0),(0,1,0),(0,0,1)$ has $3$ vectors'],
+  ['La dimension est le nombre de vecteurs dans une base','Une base standard comme $(1,0,0),(0,1,0),(0,0,1)$ compte $3$ vecteurs']);
+add('linalg',5,'Find the eigenvalues of $\\begin{pmatrix}2&0\\\\0&5\\end{pmatrix}$.','Trouvez les valeurs propres de $\\begin{pmatrix}2&0\\\\0&5\\end{pmatrix}$.',['$2$ and $5$','$0$ and $7$','$10$','$2,0,5$'],0,
+  ['For a diagonal matrix, the eigenvalues are just the diagonal entries','Here that\'s $2$ and $5$'],
+  ['Pour une matrice diagonale, les valeurs propres sont simplement les éléments diagonaux','Ici, ce sont $2$ et $5$']);
+add('linalg',5,'Find the characteristic polynomial of $\\begin{pmatrix}3&0\\\\0&-1\\end{pmatrix}$.','Trouvez le polynôme caractéristique de $\\begin{pmatrix}3&0\\\\0&-1\\end{pmatrix}$.',['$\\lambda^2-2\\lambda-3$','$\\lambda^2+2\\lambda-3$','$\\lambda^2-2\\lambda+3$','$\\lambda^2-4$'],0,
+  ['Compute $\\det(\\lambda I - A)=(\\lambda-3)(\\lambda+1)$','Expanding gives $\\lambda^2-2\\lambda-3$'],
+  ['Calculez $\\det(\\lambda I - A)=(\\lambda-3)(\\lambda+1)$','En développant\u00A0: $\\lambda^2-2\\lambda-3$']);
+add('linalg',6,'Find the characteristic polynomial of $A=\\begin{pmatrix}1&0&2\\\\0&-1&0\\\\2&0&1\\end{pmatrix}$.','Trouvez le polynôme caractéristique de $A=\\begin{pmatrix}1&0&2\\\\0&-1&0\\\\2&0&1\\end{pmatrix}$.',['$(\\lambda-3)(\\lambda+1)^2$','$(\\lambda-3)^2(\\lambda+1)$','$(\\lambda-1)^2(\\lambda+3)$','$(\\lambda+3)(\\lambda-1)^2$'],0,
+  ['Expanding $\\det(\\lambda I-A)$ along the middle row simplifies things, since it has only one nonzero entry off the diagonal pattern','This gives eigenvalues $\\lambda=3$ and $\\lambda=-1$ (double), so $(\\lambda-3)(\\lambda+1)^2$'],
+  ['Développer $\\det(\\lambda I-A)$ selon la ligne du milieu simplifie le calcul, car elle n\'a qu\'un terme hors de la diagonale','On obtient les valeurs propres $\\lambda=3$ et $\\lambda=-1$ (double), donc $(\\lambda-3)(\\lambda+1)^2$']);
+add('linalg',6,'Let $\\varphi(x,y,z)=(x+y+z,\\ x-2y,\\ x+7y+3z)$. Find $\\dim(\\ker\\varphi)$.','Soit $\\varphi(x,y,z)=(x+y+z,\\ x-2y,\\ x+7y+3z)$. Trouvez $\\dim(\\ker\\varphi)$.',['$1$','$0$','$2$','$3$'],0,
+  ['Writing $\\varphi$ as a matrix, its determinant is $0$, so it isn\'t invertible and the rank is only $2$','By the rank-nullity theorem, $\\dim(\\ker\\varphi)=3-2=1$'],
+  ['En écrivant $\\varphi$ sous forme matricielle, son déterminant est $0$, donc elle n\'est pas inversible et son rang vaut $2$','Par le théorème du rang\u00A0: $\\dim(\\ker\\varphi)=3-2=1$']);
+
+/* ---- Complex Numbers ---- */
+add('complex',1,'What is $i^2$?','Combien vaut $i^2$\u00A0?',['$-1$','$1$','$i$','$0$'],0,
+  ['By definition, $i$ is the number such that $i^2=-1$'],
+  ['Par définition, $i$ est le nombre tel que $i^2=-1$']);
+add('complex',1,'Compute $(2+3i)+(1-i)$.','Calculez $(2+3i)+(1-i)$.',['$3+2i$','$1+4i$','$3+4i$','$2+2i$'],0,
+  ['Add the real parts and the imaginary parts separately','$(2{+}1)+(3{-}1)i=3+2i$'],
+  ['Additionnez les parties réelles et imaginaires séparément','$(2{+}1)+(3{-}1)i=3+2i$']);
+add('complex',2,'Find the modulus of $z=3+4i$.','Trouvez le module de $z=3+4i$.',['$5$','$7$','$25$','$1$'],0,
+  ['$|z|=\\sqrt{a^2+b^2}$ for $z=a+bi$','$=\\sqrt{9+16}=\\sqrt{25}=5$'],
+  ['$|z|=\\sqrt{a^2+b^2}$ pour $z=a+bi$','$=\\sqrt{9+16}=\\sqrt{25}=5$']);
+add('complex',2,'Find the conjugate of $z=2-5i$.','Trouvez le conjugué de $z=2-5i$.',['$2+5i$','$-2-5i$','$-2+5i$','$5-2i$'],0,
+  ['The conjugate flips the sign of the imaginary part only'],
+  ['Le conjugué inverse uniquement le signe de la partie imaginaire']);
+add('complex',3,'Find the argument of $z=1+i$.','Trouvez l\'argument de $z=1+i$.',['$\\frac{\\pi}{4}$','$\\frac{\\pi}{2}$','$\\pi$','$\\frac{\\pi}{3}$'],0,
+  ['$z=1+i$ lies at a 45° angle from the positive real axis','$\\arg(z)=\\frac{\\pi}{4}$'],
+  ['$z=1+i$ se situe à un angle de 45° par rapport à l\'axe réel positif','$\\arg(z)=\\frac{\\pi}{4}$']);
+add('complex',3,'Find $|z|$ for $z=3i$.','Trouvez $|z|$ pour $z=3i$.',['$3$','$9$','$0$','$3i$'],0,
+  ['Write $z=0+3i$, so $|z|=\\sqrt{0^2+3^2}$','$=\\sqrt9=3$'],
+  ['Écrivez $z=0+3i$, donc $|z|=\\sqrt{0^2+3^2}$','$=\\sqrt9=3$']);
+add('complex',4,'Solve $z^2=-4$ in $\\mathbb{C}$.','Résolvez $z^2=-4$ dans $\\mathbb{C}$.',['$z=\\pm2i$','$z=\\pm2$','$z=\\pm4i$','$z=\\pm\\sqrt2 i$'],0,
+  ['Write $-4=4i^2$, so $z^2=4i^2$','$z=\\pm2i$'],
+  ['Écrivez $-4=4i^2$, donc $z^2=4i^2$','$z=\\pm2i$']);
+add('complex',4,'What is $e^{i\\pi}$?','Combien vaut $e^{i\\pi}$\u00A0?',['$-1$','$1$','$i$','$0$'],0,
+  ['Euler\'s formula: $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$','At $\\theta=\\pi$: $\\cos\\pi+i\\sin\\pi=-1+0=-1$'],
+  ['Formule d\'Euler\u00A0: $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$','En $\\theta=\\pi$\u00A0: $\\cos\\pi+i\\sin\\pi=-1+0=-1$']);
+add('complex',5,'Compute $(1+i)^4$.','Calculez $(1+i)^4$.',['$-4$','$4$','$4i$','$-4i$'],0,
+  ['$1+i=\\sqrt2\\,e^{i\\pi/4}$, so $(1+i)^4=4\\,e^{i\\pi}$','$=4(-1)=-4$'],
+  ['$1+i=\\sqrt2\\,e^{i\\pi/4}$, donc $(1+i)^4=4\\,e^{i\\pi}$','$=4(-1)=-4$']);
+add('complex',5,'Given $z=2e^{i\\pi/3}$, find $z^3$.','Sachant $z=2e^{i\\pi/3}$, trouvez $z^3$.',['$8$','$8i$','$-8$','$6e^{i\\pi}$'],0,
+  ['By De Moivre\'s theorem, $z^3=2^3e^{i\\pi}$','$=8(\\cos\\pi+i\\sin\\pi)=8(-1)=-8$'],
+  ['Par le théorème de De Moivre, $z^3=2^3e^{i\\pi}$','$=8(\\cos\\pi+i\\sin\\pi)=8(-1)=-8$']);
+add('complex',6,'Given $z=1$, $z\'=e^{i\\pi/2}$, and $z+z\'+z\'\'=0$, find $z\'\'$.','Sachant $z=1$, $z\'=e^{i\\pi/2}$, et $z+z\'+z\'\'=0$, trouvez $z\'\'$.',['$-\\sqrt2\\,e^{-3i\\pi/4}$','$\\sqrt2\\,e^{3i\\pi/4}$','$\\sqrt2\\,e^{-3i\\pi/4}$','$e^{-i\\pi/2}$'],2,
+  ['$z\'=e^{i\\pi/2}=i$, so $z\'\'=-z-z\'=-1-i$','$-1-i$ has modulus $\\sqrt2$ and argument $-\\frac{3\\pi}{4}$, matching $\\sqrt2\\,e^{-3i\\pi/4}$'],
+  ['$z\'=e^{i\\pi/2}=i$, donc $z\'\'=-z-z\'=-1-i$','$-1-i$ a pour module $\\sqrt2$ et argument $-\\frac{3\\pi}{4}$, ce qui correspond à $\\sqrt2\\,e^{-3i\\pi/4}$']);
+add('complex',6,'Let $\\omega_0,\\ldots,\\omega_{n-1}$ be the $n$-th roots of unity (solutions of $z^n=1$), with $n\\ge2$. Find $\\omega_0+\\omega_1+\\cdots+\\omega_{n-1}$.','Soient $\\omega_0,\\ldots,\\omega_{n-1}$ les racines $n$-ièmes de l\'unité (solutions de $z^n=1$), avec $n\\ge2$. Trouvez $\\omega_0+\\omega_1+\\cdots+\\omega_{n-1}$.',['$0$','$1$','$n$','$(-1)^n$'],0,
+  ['These roots are evenly spaced points around the unit circle','By symmetry (or the sum-of-roots formula for $z^n-1$), they always cancel out to $0$'],
+  ['Ces racines sont des points également répartis sur le cercle unité','Par symétrie (ou la formule de la somme des racines de $z^n-1$), elles s\'annulent toujours pour donner $0$']);
+
+/* ---- Deeper explanations for the Level 6 · Expert questions ---- */
+function addDetail(id, en, fr){
+  const q = Q.find(x=>x.id===id);
+  if(q){ q.detail = en; q.detail_fr = fr; }
+}
+
+addDetail('arith-6-1',
+  ['Trailing zeros come from factors of 10, and every 10 is really a 2 and a 5 multiplied together. In a number as large as $100!$, there are far more factors of 2 than factors of 5 — every even number contributes a 2, but only every fifth number contributes a 5 — so the count of trailing zeros is limited entirely by how many 5s you can find.',
+   'To count them: multiples of 5 up to 100 give 20 numbers, each contributing at least one factor of 5. But multiples of 25 (like 25, 50, 75, 100) each secretly contain an extra factor of 5, since $25=5\\times5$. There are 4 of those. Multiples of 125 would add a third factor each, but 125 is bigger than 100, so the counting stops there.',
+   'Adding it up: $20+4=24$ factors of 5, and therefore 24 trailing zeros.'],
+  ['Les zéros terminaux viennent des facteurs de 10, et chaque 10 est en réalité un 2 et un 5 multipliés ensemble. Dans un nombre aussi grand que $100!$, il y a bien plus de facteurs de 2 que de facteurs de 5 — chaque nombre pair apporte un 2, mais seul un nombre sur cinq apporte un 5 — donc le nombre de zéros terminaux dépend uniquement du nombre de 5 que l\'on peut trouver.',
+   'Pour les compter\u00A0: les multiples de 5 jusqu\'à 100 donnent 20 nombres, chacun apportant au moins un facteur de 5. Mais les multiples de 25 (comme 25, 50, 75, 100) contiennent chacun un facteur de 5 supplémentaire, puisque $25=5\\times5$. Il y en a 4. Les multiples de 125 ajouteraient un troisième facteur chacun, mais 125 dépasse 100, donc le comptage s\'arrête là.',
+   'Au total\u00A0: $20+4=24$ facteurs de 5, donc 24 zéros terminaux.']);
+
+addDetail('arith-6-2',
+  ['Computing $7^{100}$ directly would give an astronomically large number, so instead we use a shortcut called Fermat\'s Little Theorem. It says that if $p$ is prime and $a$ isn\'t a multiple of $p$, then $a^{p-1}\\equiv1\\pmod p$. Here $p=13$ and $a=7$, so $7^{12}\\equiv1\\pmod{13}$.',
+   'That means every block of 12 in the exponent just resets back to 1, so we only need to know how far into the next block of 12 we are. Dividing 100 by 12 gives 8 remainder 4 (since $8\\times12=96$), so $7^{100}\\equiv7^4\\pmod{13}$.',
+   'Now it\'s a small calculation: $7^2=49\\equiv10\\pmod{13}$ (since $49-39=10$), then $7^4=(7^2)^2\\equiv10^2=100\\equiv9\\pmod{13}$ (since $100-91=9$). So the answer is $9$.'],
+  ['Calculer $7^{100}$ directement donnerait un nombre astronomique, donc on utilise un raccourci\u00A0: le petit théorème de Fermat. Il dit que si $p$ est premier et que $a$ n\'est pas un multiple de $p$, alors $a^{p-1}\\equiv1\\pmod p$. Ici $p=13$ et $a=7$, donc $7^{12}\\equiv1\\pmod{13}$.',
+   'Cela signifie que chaque bloc de 12 dans l\'exposant revient simplement à 1, donc il suffit de savoir où l\'on se trouve dans le bloc suivant. $100$ divisé par $12$ donne $8$ reste $4$ (puisque $8\\times12=96$), donc $7^{100}\\equiv7^4\\pmod{13}$.',
+   'Il reste un petit calcul\u00A0: $7^2=49\\equiv10\\pmod{13}$ (car $49-39=10$), puis $7^4=(7^2)^2\\equiv10^2=100\\equiv9\\pmod{13}$ (car $100-91=9$). La réponse est donc $9$.']);
+
+addDetail('alg-6-1',
+  ['The idea behind partial fraction decomposition is to break a complicated fraction into a sum of simpler ones, each with just one factor in the denominator: we want constants $a,b,c$ such that $\\frac{X^2}{(X-1)(X-2)(X-3)}=\\frac{a}{X-1}+\\frac{b}{X-2}+\\frac{c}{X-3}$.',
+   'There\'s a fast way to find each constant: multiply both sides by the matching factor, then plug in the value of $X$ that makes that factor zero. For $a$: multiply by $(X-1)$ and set $X=1$, leaving $a=\\frac{1^2}{(1-2)(1-3)}=\\frac12$. Do the same for $b$ at $X=2$: $b=\\frac{4}{(1)(-1)}=-4$. And for $c$ at $X=3$: $c=\\frac{9}{(2)(1)}=\\frac92$.',
+   'So the decomposition is $\\frac{1}{2(X-1)}-\\frac{4}{X-2}+\\frac{9}{2(X-3)}$ — you can double-check it by picking any value of $X$ and confirming both forms give the same number.'],
+  ['L\'idée derrière la décomposition en éléments simples est de séparer une fraction compliquée en une somme de fractions plus simples, chacune avec un seul facteur au dénominateur\u00A0: on cherche des constantes $a,b,c$ telles que $\\frac{X^2}{(X-1)(X-2)(X-3)}=\\frac{a}{X-1}+\\frac{b}{X-2}+\\frac{c}{X-3}$.',
+   'Il existe une méthode rapide pour trouver chaque constante\u00A0: multipliez les deux côtés par le facteur correspondant, puis remplacez $X$ par la valeur qui annule ce facteur. Pour $a$\u00A0: multipliez par $(X-1)$ et posez $X=1$, ce qui donne $a=\\frac{1^2}{(1-2)(1-3)}=\\frac12$. Faites de même pour $b$ en $X=2$\u00A0: $b=\\frac{4}{(1)(-1)}=-4$. Et pour $c$ en $X=3$\u00A0: $c=\\frac{9}{(2)(1)}=\\frac92$.',
+   'La décomposition est donc $\\frac{1}{2(X-1)}-\\frac{4}{X-2}+\\frac{9}{2(X-3)}$ — vous pouvez vérifier en choisissant n\'importe quelle valeur de $X$ et en confirmant que les deux formes donnent le même nombre.']);
+
+addDetail('alg-6-2',
+  ['The key move is noticing that $3^{x-1}$ and $3^x$ are related by a single factor of 3, since $3^x=3\\cdot3^{x-1}$. That lets us rewrite everything in terms of one unknown — call $3^{x-1}$ simply $y$. Then the equation becomes $3y=y+18$, since $3^x=3y$.',
+   'Solving that simple linear equation: $3y-y=18$, so $2y=18$, giving $y=9$. That means $3^{x-1}=9=3^2$, so $x-1=2$, and $x=3$.',
+   'Worth checking: $3^3=27$, and $3^{3-1}+18=9+18=27$. They match.'],
+  ['L\'astuce est de remarquer que $3^{x-1}$ et $3^x$ ne diffèrent que d\'un facteur 3, puisque $3^x=3\\cdot3^{x-1}$. Cela permet de tout réécrire avec une seule inconnue\u00A0: appelons $3^{x-1}$ simplement $y$. L\'équation devient alors $3y=y+18$, puisque $3^x=3y$.',
+   'En résolvant cette équation linéaire simple\u00A0: $3y-y=18$, donc $2y=18$, ce qui donne $y=9$. Cela signifie $3^{x-1}=9=3^2$, donc $x-1=2$, et $x=3$.',
+   'Vérification\u00A0: $3^3=27$, et $3^{3-1}+18=9+18=27$. Cela correspond.']);
+
+addDetail('func-6-1',
+  ['For a function of two variables, a "critical point" is where the surface is momentarily flat in every direction — where both partial derivatives equal zero at once. The partial derivative with respect to $x$ is $2x+y-4$, and with respect to $y$ is $x+y-3$. Setting both to zero and solving together gives $x=1,\\,y=2$.',
+   'Knowing where the flat point is doesn\'t say what kind of point it is — a valley (minimum), a peak (maximum), or a saddle (up in one direction, down in another). To tell which, we build the Hessian, a small table of second derivatives: here it\'s $\\begin{pmatrix}2&1\\\\1&1\\end{pmatrix}$, with determinant $(2)(1)-(1)(1)=1$.',
+   'The rule: if that determinant is positive AND the top-left entry is also positive, it\'s a minimum. Both hold here, so $(1,2)$ is a genuine minimum — the lowest point in its neighborhood.'],
+  ['Pour une fonction à deux variables, un "point critique" est un endroit où la surface est momentanément plate dans toutes les directions — où les deux dérivées partielles s\'annulent en même temps. La dérivée partielle par rapport à $x$ est $2x+y-4$, et par rapport à $y$ est $x+y-3$. En annulant les deux et en résolvant ensemble\u00A0: $x=1,\\,y=2$.',
+   'Savoir où se trouve le point plat ne dit pas quel type de point c\'est — une vallée (minimum), un sommet (maximum), ou un col (montant dans une direction, descendant dans l\'autre). Pour le savoir, on construit la hessienne, un petit tableau de dérivées secondes\u00A0: ici $\\begin{pmatrix}2&1\\\\1&1\\end{pmatrix}$, de déterminant $(2)(1)-(1)(1)=1$.',
+   'La règle\u00A0: si ce déterminant est positif ET que l\'élément en haut à gauche l\'est aussi, c\'est un minimum. Les deux conditions sont vérifiées ici, donc $(1,2)$ est un véritable minimum — le point le plus bas de son voisinage.']);
+
+addDetail('func-6-2',
+  ['When a limit involves two variables approaching a point together, it must give the SAME answer no matter which path is taken to get there — a much stricter requirement than a single-variable limit, and exactly what trips this one up.',
+   'Approaching $(0,0)$ along the $x$-axis (setting $y=0$), the function is always $0$, so the limit along that path is $0$. But approaching along the diagonal line $y=x$ instead, the function becomes $\\frac{x^2}{2x^2}=\\frac12$ for every point on that line — so the limit along THAT path is $\\frac12$.',
+   'Two different, equally valid paths give two different answers, so there\'s no single number the function is approaching — the limit simply doesn\'t exist. Always check more than one path before concluding a multivariable limit exists.'],
+  ['Quand une limite implique deux variables s\'approchant ensemble d\'un point, elle doit donner LA MÊME réponse quel que soit le chemin emprunté — une exigence bien plus stricte qu\'une limite à une variable, et c\'est exactement ce qui pose problème ici.',
+   'En s\'approchant de $(0,0)$ le long de l\'axe $x$ (avec $y=0$), la fonction vaut toujours $0$, donc la limite le long de ce chemin est $0$. Mais en s\'approchant le long de la droite $y=x$, la fonction devient $\\frac{x^2}{2x^2}=\\frac12$ en tout point de cette droite — donc la limite le long de CE chemin est $\\frac12$.',
+   'Deux chemins différents, tout aussi valides, donnent deux réponses différentes\u00A0: il n\'y a donc pas un nombre unique dont la fonction s\'approche — la limite n\'existe tout simplement pas. Vérifiez toujours plusieurs chemins avant de conclure qu\'une limite à plusieurs variables existe.']);
+
+addDetail('geo-6-1',
+  ['A regular tetrahedron is a pyramid where all four faces are identical equilateral triangles — one of the five Platonic solids. Its volume in terms of edge length $a$ is given directly by $V=\\frac{a^3}{6\\sqrt2}$, a formula that comes from setting up coordinates for its four vertices and computing the volume with a determinant.',
+   'Plugging in $a=6$: $V=\\frac{6^3}{6\\sqrt2}=\\frac{216}{6\\sqrt2}=\\frac{36}{\\sqrt2}$. Rationalizing the denominator (multiplying top and bottom by $\\sqrt2$) gives $\\frac{36\\sqrt2}{2}=18\\sqrt2$.',
+   'As a sanity check, $18\\sqrt2\\approx25.5$ cubic units — reasonable, since a cube with the same edge length would have volume $216$, and a tetrahedron takes up a much smaller fraction of that surrounding space.'],
+  ['Un tétraèdre régulier est une pyramide dont les quatre faces sont des triangles équilatéraux identiques — l\'un des cinq solides de Platon. Son volume en fonction de l\'arête $a$ est donné directement par $V=\\frac{a^3}{6\\sqrt2}$, une formule qui provient du placement de ses quatre sommets dans un repère et du calcul du volume par un déterminant.',
+   'En remplaçant $a=6$\u00A0: $V=\\frac{6^3}{6\\sqrt2}=\\frac{216}{6\\sqrt2}=\\frac{36}{\\sqrt2}$. En rationalisant le dénominateur (en multipliant haut et bas par $\\sqrt2$)\u00A0: $\\frac{36\\sqrt2}{2}=18\\sqrt2$.',
+   'Comme vérification\u00A0: $18\\sqrt2\\approx25.5$ unités cubes — raisonnable, puisqu\'un cube de même arête aurait un volume de $216$, et un tétraèdre occupe une bien plus petite fraction de cet espace.']);
+
+addDetail('geo-6-2',
+  ['A regular hexagon splits into 6 identical equilateral triangles, giving a clean area formula: $\\frac{3\\sqrt3}{2}s^2$ for side length $s$. With $s=4$: $\\frac{3\\sqrt3}{2}(16)=24\\sqrt3$.',
+   'Once you have the base area, a pyramid\'s volume formula is the same regardless of the base\'s shape: $V=\\frac13\\times\\text{base area}\\times\\text{height}$. Here that\'s $\\frac13\\times24\\sqrt3\\times9$.',
+   'Multiplying through: $\\frac13(24)(9)=72$, so the volume is $72\\sqrt3$ — roughly $124.7$ cubic units.'],
+  ['Un hexagone régulier se divise en 6 triangles équilatéraux identiques, ce qui donne une formule d\'aire simple\u00A0: $\\frac{3\\sqrt3}{2}s^2$ pour un côté $s$. Avec $s=4$\u00A0: $\\frac{3\\sqrt3}{2}(16)=24\\sqrt3$.',
+   'Une fois l\'aire de la base connue, la formule du volume d\'une pyramide reste la même quelle que soit la forme de la base\u00A0: $V=\\frac13\\times\\text{aire de la base}\\times\\text{hauteur}$. Ici\u00A0: $\\frac13\\times24\\sqrt3\\times9$.',
+   'En multipliant\u00A0: $\\frac13(24)(9)=72$, donc le volume est $72\\sqrt3$ — environ $124.7$ unités cubes.']);
+
+addDetail('trig-6-1',
+  ['Whenever two cosines are equal, $\\cos A=\\cos B$, it means $A$ and $B$ either land on the exact same angle, or are mirror images across the x-axis — so the general rule is $A=\\pm B+2k\\pi$. Here $A=3x$ and $B=x$, giving two families of solutions to check.',
+   'From the "+" case: $3x=x+2k\\pi$, so $2x=2k\\pi$, meaning $x=k\\pi$. From the "−" case: $3x=-x+2k\\pi$, so $4x=2k\\pi$, meaning $x=\\frac{k\\pi}{2}$.',
+   'The second family (multiples of $\\frac{\\pi}{2}$) already contains every solution from the first, so we just list every multiple of $\\frac{\\pi}{2}$ inside $[0,2\\pi)$: $0,\\frac{\\pi}{2},\\pi,\\frac{3\\pi}{2}$.'],
+  ['Quand deux cosinus sont égaux, $\\cos A=\\cos B$, cela signifie que $A$ et $B$ correspondent au même angle, ou sont des images miroir l\'une de l\'autre par rapport à l\'axe des x — la règle générale est donc $A=\\pm B+2k\\pi$. Ici $A=3x$ et $B=x$, ce qui donne deux familles de solutions à examiner.',
+   'Depuis le cas "+"\u00A0: $3x=x+2k\\pi$, donc $2x=2k\\pi$, soit $x=k\\pi$. Depuis le cas "−"\u00A0: $3x=-x+2k\\pi$, donc $4x=2k\\pi$, soit $x=\\frac{k\\pi}{2}$.',
+   'La seconde famille (multiples de $\\frac{\\pi}{2}$) contient déjà toutes les solutions de la première, donc on liste simplement tous les multiples de $\\frac{\\pi}{2}$ dans $[0,2\\pi)$\u00A0: $0,\\frac{\\pi}{2},\\pi,\\frac{3\\pi}{2}$.']);
+
+addDetail('trig-6-2',
+  ['Since $3x$ is just $2x+x$, we can build $\\sin(3x)$ from things we already know using the angle-addition formula: $\\sin(A+B)=\\sin A\\cos B+\\cos A\\sin B$. Setting $A=2x,\\,B=x$ gives $\\sin(3x)=\\sin(2x)\\cos(x)+\\cos(2x)\\sin(x)$.',
+   'Now substitute the double-angle identities: $\\sin(2x)=2\\sin x\\cos x$ and $\\cos(2x)=1-2\\sin^2x$. That turns the expression into $2\\sin x\\cos^2x+(1-2\\sin^2x)\\sin x$, which simplifies to $2\\sin x\\cos^2x+\\sin x-2\\sin^3x$.',
+   'The last step uses $\\cos^2x=1-\\sin^2x$ to remove cosine entirely: $2\\sin x(1-\\sin^2x)+\\sin x-2\\sin^3x=2\\sin x-2\\sin^3x+\\sin x-2\\sin^3x=3\\sin x-4\\sin^3x$. This kind of identity — expressing $\\sin(nx)$ purely in $\\sin(x)$ — comes up again later in complex numbers.'],
+  ['Puisque $3x$ n\'est autre que $2x+x$, on peut construire $\\sin(3x)$ à partir de ce que l\'on connaît déjà grâce à la formule d\'addition\u00A0: $\\sin(A+B)=\\sin A\\cos B+\\cos A\\sin B$. En posant $A=2x,\\,B=x$\u00A0: $\\sin(3x)=\\sin(2x)\\cos(x)+\\cos(2x)\\sin(x)$.',
+   'Substituez maintenant les identités de l\'angle double\u00A0: $\\sin(2x)=2\\sin x\\cos x$ et $\\cos(2x)=1-2\\sin^2x$. L\'expression devient $2\\sin x\\cos^2x+(1-2\\sin^2x)\\sin x$, qui se simplifie en $2\\sin x\\cos^2x+\\sin x-2\\sin^3x$.',
+   'La dernière étape utilise $\\cos^2x=1-\\sin^2x$ pour éliminer complètement le cosinus\u00A0: $2\\sin x(1-\\sin^2x)+\\sin x-2\\sin^3x=3\\sin x-4\\sin^3x$. Ce type d\'identité — exprimer $\\sin(nx)$ uniquement avec $\\sin(x)$ — revient plus tard avec les nombres complexes.']);
+
+addDetail('data-6-1',
+  ['This is one of the most famous "gotcha" problems in probability, because the intuitive answer (95%, since that\'s the test\'s accuracy) is way off. The reason: the disease is rare — only 1% of people have it — so even a small false-positive rate ends up flagging far more healthy people than sick ones in absolute terms.',
+   'Bayes\' theorem formalizes this: $P(D\\mid+)=\\frac{P(+\\mid D)P(D)}{P(+)}$. We know $P(+\\mid D)=0.95$ and $P(D)=0.01$. To get $P(+)$ — the overall chance of testing positive, sick or not — add both ways someone could test positive: truly sick and correctly flagged ($0.95\\times0.01=0.0095$), or healthy and incorrectly flagged ($0.03\\times0.99=0.0297$). Together: $0.0392$.',
+   'Dividing: $\\frac{0.0095}{0.0392}\\approx24.2\\%$. In plain terms: even after a positive result, this person is still more likely than not to be healthy, purely because the disease is so rare to begin with — exactly why doctors often run a second, different test before treating.'],
+  ['C\'est l\'un des problèmes "pièges" les plus célèbres en probabilité, car la réponse intuitive (95\\%, la précision du test) est très éloignée de la vérité. La raison\u00A0: la maladie est rare — seulement 1\\% des gens l\'ont — donc même un faible taux de faux positifs finit par signaler bien plus de personnes saines que malades en valeur absolue.',
+   'Le théorème de Bayes formalise cela\u00A0: $P(D\\mid+)=\\frac{P(+\\mid D)P(D)}{P(+)}$. On sait $P(+\\mid D)=0.95$ et $P(D)=0.01$. Pour obtenir $P(+)$ — la probabilité globale d\'un test positif, malade ou non — on additionne les deux façons d\'être positif\u00A0: réellement malade et correctement détecté ($0.95\\times0.01=0.0095$), ou sain et détecté à tort ($0.03\\times0.99=0.0297$). Total\u00A0: $0.0392$.',
+   'En divisant\u00A0: $\\frac{0.0095}{0.0392}\\approx24.2\\%$. En clair\u00A0: même après un résultat positif, cette personne reste plus probablement saine que malade, uniquement parce que la maladie est rare au départ — c\'est exactement pourquoi les médecins font souvent un second test différent avant de traiter.']);
+
+addDetail('data-6-2',
+  ['This is a combinatorics problem — we count how many ways things can happen rather than computing anything directly. The plan: (ways to get exactly 2 aces AND 3 non-aces) divided by (all possible 5-card hands).',
+   'For the numerator: there are 4 aces total, and we want exactly 2 of them, which can happen in $\\binom{4}{2}=6$ ways. The other 3 cards come from the 48 non-ace cards, in $\\binom{48}{3}=17{,}296$ ways. Multiplying gives the favorable hands: $6\\times17{,}296=103{,}776$.',
+   'The total number of 5-card hands from 52 cards is $\\binom{52}{5}=2{,}598{,}960$. Dividing: $\\frac{103{,}776}{2{,}598{,}960}\\approx3.99\\%$.'],
+  ['C\'est un problème de combinatoire — on compte le nombre de façons dont les choses peuvent se produire plutôt que de calculer directement. Le plan\u00A0: (façons d\'avoir exactement 2 as ET 3 non-as) divisé par (toutes les mains de 5 cartes possibles).',
+   'Pour le numérateur\u00A0: il y a 4 as au total, et on en veut exactement 2, ce qui peut arriver de $\\binom{4}{2}=6$ façons. Les 3 autres cartes viennent des 48 cartes non-as, en $\\binom{48}{3}=17{,}296$ façons. En multipliant\u00A0: $6\\times17{,}296=103{,}776$ mains favorables.',
+   'Le nombre total de mains de 5 cartes parmi 52 est $\\binom{52}{5}=2{,}598{,}960$. En divisant\u00A0: $\\frac{103{,}776}{2{,}598{,}960}\\approx3.99\\%$.']);
+
+addDetail('calc-6-1',
+  ['A Taylor expansion approximates a function near a point using a polynomial — the more terms, the better the approximation. Building one starts by evaluating the function and its derivatives at that point (here, $x=0$).',
+   'At $x=0$: $f(0)=\\ln(1+e^0)=\\ln2$. The first derivative is $f\'(x)=\\frac{e^x}{1+e^x}$ (chain rule), which at $x=0$ gives $\\frac12$. Continuing to the second derivative eventually gives $f\'\'(0)=\\frac14$, and the Taylor formula divides that by $2!=2$, contributing $\\frac{x^2}{8}$.',
+   'Putting it together: $f(x)\\approx\\ln2+\\frac{x}{2}+\\frac{x^2}{8}+o(x^3)$ — the leftover error shrinks faster than $x^3$ as $x\\to0$. The $x^3$ term itself works out to exactly zero here, which is why it doesn\'t appear.'],
+  ['Un développement de Taylor approxime une fonction près d\'un point à l\'aide d\'un polynôme — plus il y a de termes, meilleure est l\'approximation. On commence par évaluer la fonction et ses dérivées en ce point (ici, $x=0$).',
+   'En $x=0$\u00A0: $f(0)=\\ln(1+e^0)=\\ln2$. La dérivée première est $f\'(x)=\\frac{e^x}{1+e^x}$ (règle de la chaîne), qui vaut $\\frac12$ en $x=0$. En poursuivant, la dérivée seconde donne $f\'\'(0)=\\frac14$, et la formule de Taylor divise cela par $2!=2$, apportant $\\frac{x^2}{8}$.',
+   'Au final\u00A0: $f(x)\\approx\\ln2+\\frac{x}{2}+\\frac{x^2}{8}+o(x^3)$ — l\'erreur restante décroît plus vite que $x^3$ quand $x\\to0$. Le terme en $x^3$ vaut exactement zéro ici, d\'où son absence.']);
+
+addDetail('calc-6-2',
+  ['The square root inside the sine makes this integral awkward as written, so the standard move is substitution: let $u=\\sqrt t$, so $t=u^2$ and $dt=2u\\,du$. The integral becomes $\\int2u\\sin(u)\\,du$ — no more square roots, just a product of $u$ and $\\sin(u)$, a classic integration-by-parts setup.',
+   'For integration by parts ($\\int f g\'=fg-\\int f\'g$), let $f=2u,\\,g\'=\\sin(u)$, so $f\'=2,\\,g=-\\cos(u)$. That gives $-2u\\cos(u)+\\int2\\cos(u)\\,du=-2u\\cos(u)+2\\sin(u)$.',
+   'Switching back to the original bounds ($t=0\\to1$ means $u=0\\to1$) and evaluating: at $u=1$ that\'s $-2\\cos1+2\\sin1$; at $u=0$ both terms vanish. The final answer is $2\\sin1-2\\cos1$.'],
+  ['La racine carrée à l\'intérieur du sinus rend cette intégrale peu maniable telle quelle, donc on utilise une substitution\u00A0: $u=\\sqrt t$, donc $t=u^2$ et $dt=2u\\,du$. L\'intégrale devient $\\int2u\\sin(u)\\,du$ — plus de racine carrée, juste un produit de $u$ et $\\sin(u)$, un cas classique d\'intégration par parties.',
+   'Pour l\'intégration par parties ($\\int f g\'=fg-\\int f\'g$), posez $f=2u,\\,g\'=\\sin(u)$, donc $f\'=2,\\,g=-\\cos(u)$. Cela donne $-2u\\cos(u)+\\int2\\cos(u)\\,du=-2u\\cos(u)+2\\sin(u)$.',
+   'En revenant aux bornes d\'origine ($t=0\\to1$ signifie $u=0\\to1$) et en évaluant\u00A0: en $u=1$, c\'est $-2\\cos1+2\\sin1$\u00A0; en $u=0$, les deux termes s\'annulent. La réponse finale est $2\\sin1-2\\cos1$.']);
+
+addDetail('seq-6-1',
+  ['A sum like $\\frac{1}{k(k+2)}$ doesn\'t obviously simplify, but it\'s a strong candidate for partial fractions, since $k(k+2)$ is a product of two simple factors. Splitting it gives $\\frac{1}{k(k+2)}=\\frac12\\left(\\frac1k-\\frac{1}{k+2}\\right)$.',
+   'This is useful because adding up many terms of that split form makes most of them cancel — a telescoping sum. Writing out the first few terms: $\\frac12\\left[(1-\\frac13)+(\\frac12-\\frac14)+(\\frac13-\\frac15)+(\\frac14-\\frac16)+\\cdots\\right]$ — the $-\\frac13$ from the first term cancels the $+\\frac13$ from the third, and so on. Almost everything cancels except the first couple of positive terms.',
+   'What survives as the sum goes to infinity is just $\\frac12\\left(1+\\frac12\\right)=\\frac34$. Telescoping is one of the few reliable ways to compute an infinite sum exactly rather than just approximating it.'],
+  ['Une somme comme $\\frac{1}{k(k+2)}$ ne se simplifie pas de façon évidente, mais elle se prête bien aux fractions partielles, puisque $k(k+2)$ est un produit de deux facteurs simples. En la décomposant\u00A0: $\\frac{1}{k(k+2)}=\\frac12\\left(\\frac1k-\\frac{1}{k+2}\\right)$.',
+   'C\'est utile car additionner de nombreux termes de cette forme fait s\'annuler presque tout — une somme télescopique. En écrivant les premiers termes\u00A0: $\\frac12\\left[(1-\\frac13)+(\\frac12-\\frac14)+(\\frac13-\\frac15)+(\\frac14-\\frac16)+\\cdots\\right]$ — le $-\\frac13$ du premier terme s\'annule avec le $+\\frac13$ du troisième, et ainsi de suite. Presque tout s\'annule sauf les deux premiers termes positifs.',
+   'Ce qui subsiste quand la somme tend vers l\'infini est simplement $\\frac12\\left(1+\\frac12\\right)=\\frac34$. Le télescopage est l\'une des rares méthodes fiables pour calculer exactement une somme infinie plutôt que de l\'approximer.']);
+
+addDetail('seq-6-2',
+  ['The radius of convergence tells you how far from the center a power series\' $x$-values can go before it stops converging. One reliable method is the ratio test: $R$ equals the limit, as $n$ grows large, of $\\frac{a_n}{a_{n+1}}$.',
+   'Here $a_n=\\frac{2^n}{3^n+n}$. As $n$ gets very large, the "$+n$" in the denominator becomes negligible next to $3^n$, so $a_n$ behaves essentially like $\\left(\\frac23\\right)^n$. Taking the ratio of consecutive terms of a pure geometric sequence like that gives exactly $\\frac32$ in the limit.',
+   'So $R=\\frac32$ — this series converges for any $x$ with $|x|<\\frac32$, and diverges once $|x|$ exceeds that.'],
+  ['Le rayon de convergence indique jusqu\'où les valeurs de $x$ peuvent s\'éloigner du centre avant qu\'une série entière cesse de converger. Une méthode fiable est le critère du rapport\u00A0: $R$ est égal à la limite, quand $n$ devient grand, de $\\frac{a_n}{a_{n+1}}$.',
+   'Ici $a_n=\\frac{2^n}{3^n+n}$. Quand $n$ devient très grand, le "$+n$" au dénominateur devient négligeable devant $3^n$, donc $a_n$ se comporte essentiellement comme $\\left(\\frac23\\right)^n$. Le rapport de termes consécutifs d\'une telle suite géométrique donne exactement $\\frac32$ à la limite.',
+   'Donc $R=\\frac32$ — cette série converge pour tout $x$ tel que $|x|<\\frac32$, et diverge dès que $|x|$ dépasse cette valeur.']);
+
+addDetail('linalg-6-1',
+  ['For a $3\\times3$ matrix, the characteristic polynomial comes from $\\det(\\lambda I-A)$, a computation that leaves a cubic in $\\lambda$. This particular matrix has a shortcut: its middle row and column are almost entirely zero except a single $-1$, making $-1$ an eigenvalue immediately obvious (the vector $(0,1,0)$ gets mapped straight to $-1$ times itself).',
+   'That leaves a simpler $2\\times2$ problem hiding in the remaining corners (the entries involving $1$s and $2$s). That inner block has its own characteristic polynomial, with roots $3$ and $-1$.',
+   'Combining everything: the eigenvalues are $\\{3,-1,-1\\}$, and multiplying out $(\\lambda-3)(\\lambda+1)(\\lambda+1)$ gives $(\\lambda-3)(\\lambda+1)^2$. Spotting structure in a matrix — rather than grinding through the full determinant formula — can save a lot of work.'],
+  ['Pour une matrice $3\\times3$, le polynôme caractéristique vient de $\\det(\\lambda I-A)$, un calcul qui donne un polynôme de degré 3 en $\\lambda$. Cette matrice particulière offre un raccourci\u00A0: sa ligne et sa colonne du milieu sont presque entièrement nulles sauf un seul $-1$, ce qui rend $-1$ immédiatement évident comme valeur propre (le vecteur $(0,1,0)$ est envoyé directement sur $-1$ fois lui-même).',
+   'Il reste alors un problème $2\\times2$ plus simple caché dans les coins restants (les termes impliquant des $1$ et des $2$). Ce bloc intérieur a son propre polynôme caractéristique, de racines $3$ et $-1$.',
+   'En combinant tout\u00A0: les valeurs propres sont $\\{3,-1,-1\\}$, et en développant $(\\lambda-3)(\\lambda+1)(\\lambda+1)$ on obtient $(\\lambda-3)(\\lambda+1)^2$. Repérer la structure d\'une matrice — plutôt que de calculer le déterminant complet — permet souvent d\'économiser beaucoup de travail.']);
+
+addDetail('linalg-6-2',
+  ['The kernel of a linear map is the set of all inputs sent to zero, and its dimension tells you how much "information" the map destroys. A simple relationship connects it to everything else — the rank-nullity theorem: (dimension of the input space) $=$ (rank) $+$ (dimension of the kernel).',
+   'Writing $\\varphi$ as a $3\\times3$ matrix using its coefficients and computing its determinant gives exactly $0$ — meaning the matrix is singular, so it can\'t have full rank $3$. Working out its actual rank (by checking which rows are combinations of others) gives rank $2$.',
+   'Since the input space is $3$-dimensional ($\\mathbb{R}^3$) and the rank is $2$, rank-nullity gives $\\dim(\\ker\\varphi)=3-2=1$. Concretely: there\'s an entire line of input vectors, not just the zero vector, that $\\varphi$ crushes down to zero.'],
+  ['Le noyau d\'une application linéaire est l\'ensemble des entrées envoyées sur zéro, et sa dimension indique combien d\'"information" l\'application détruit. Une relation simple relie tout cela — le théorème du rang\u00A0: (dimension de l\'espace de départ) $=$ (rang) $+$ (dimension du noyau).',
+   'En écrivant $\\varphi$ comme une matrice $3\\times3$ à partir de ses coefficients et en calculant son déterminant, on obtient exactement $0$ — la matrice est donc singulière et ne peut pas avoir un rang complet de $3$. En calculant son rang réel (en vérifiant quelles lignes sont des combinaisons d\'autres), on trouve un rang de $2$.',
+   'Puisque l\'espace de départ est de dimension $3$ ($\\mathbb{R}^3$) et le rang vaut $2$, le théorème du rang donne $\\dim(\\ker\\varphi)=3-2=1$. Concrètement\u00A0: il existe toute une droite de vecteurs, et pas seulement le vecteur nul, que $\\varphi$ écrase à zéro.']);
+
+addDetail('complex-6-1',
+  ['Since $z,z\',z\'\'$ are meant to add to zero, finding $z\'\'$ is just algebra once the other two are known: $z\'\'=-z-z\'$. Here $z=1$ and $z\'=e^{i\\pi/2}$, which in ordinary $a+bi$ form is simply $i$ (since $\\cos\\frac{\\pi}{2}+i\\sin\\frac{\\pi}{2}=0+i$). So $z\'\'=-1-i$.',
+   'To express $-1-i$ in exponential form, we need its modulus and argument. The modulus is straightforward: $|-1-i|=\\sqrt{(-1)^2+(-1)^2}=\\sqrt2$. The argument is trickier because $-1-i$ sits in the third quadrant (both parts negative) — its reference angle is $\\frac{\\pi}{4}$, but being in the third quadrant (and using the standard convention of keeping angles between $-\\pi$ and $\\pi$) makes the actual angle $-\\frac{3\\pi}{4}$.',
+   'Putting it together: $z\'\'=\\sqrt2\\,e^{-3i\\pi/4}$. Complex-number problems like this reward staying organized — find the modulus and argument separately, and double-check by converting the final exponential form back to $a+bi$ form to confirm it matches where you started.'],
+  ['Puisque $z,z\',z\'\'$ sont censés s\'additionner pour donner zéro, trouver $z\'\'$ n\'est qu\'un calcul algébrique une fois les deux autres connus\u00A0: $z\'\'=-z-z\'$. Ici $z=1$ et $z\'=e^{i\\pi/2}$, qui sous la forme $a+bi$ habituelle est simplement $i$ (puisque $\\cos\\frac{\\pi}{2}+i\\sin\\frac{\\pi}{2}=0+i$). Donc $z\'\'=-1-i$.',
+   'Pour exprimer $-1-i$ sous forme exponentielle, il faut son module et son argument. Le module est direct\u00A0: $|-1-i|=\\sqrt{(-1)^2+(-1)^2}=\\sqrt2$. L\'argument est plus délicat car $-1-i$ se situe dans le troisième quadrant (les deux parties négatives) — son angle de référence est $\\frac{\\pi}{4}$, mais étant dans le troisième quadrant (et en gardant la convention habituelle des angles entre $-\\pi$ et $\\pi$), l\'angle réel est $-\\frac{3\\pi}{4}$.',
+   'En combinant tout\u00A0: $z\'\'=\\sqrt2\\,e^{-3i\\pi/4}$. Ce genre de problème récompense l\'organisation — trouvez le module et l\'argument séparément, et vérifiez en reconvertissant la forme exponentielle finale en forme $a+bi$ pour confirmer qu\'elle correspond au point de départ.']);
+
+addDetail('complex-6-2',
+  ['These roots are $n$ evenly-spaced points around the unit circle — think of them as the corners of a regular $n$-sided polygon centered at the origin. By symmetry alone, it\'s plausible they\'d cancel out: for every point, there\'s a balancing arrangement of others around the circle.',
+   'A cleaner way to see it: these roots are exactly the solutions of $z^n-1=0$. For a polynomial $z^n+c_{n-1}z^{n-1}+\\cdots+c_0$, the sum of all its roots always equals $-c_{n-1}$ (the negative of the second-highest coefficient). Here, $z^n-1$ has no $z^{n-1}$ term at all, meaning that coefficient is $0$.',
+   'So the sum of all $n$-th roots of unity is $-0=0$, for any $n\\ge2$. This result quietly underpins a lot of signal processing and Fourier analysis, where sums of roots of unity show up constantly.'],
+  ['Ces racines sont $n$ points également espacés sur le cercle unité — on peut les voir comme les sommets d\'un polygone régulier à $n$ côtés centré à l\'origine. Par simple symétrie, il est plausible qu\'elles s\'annulent\u00A0: pour chaque point, il existe un arrangement équilibré des autres autour du cercle.',
+   'Une façon plus rigoureuse de le voir\u00A0: ces racines sont exactement les solutions de $z^n-1=0$. Pour un polynôme $z^n+c_{n-1}z^{n-1}+\\cdots+c_0$, la somme de toutes ses racines vaut toujours $-c_{n-1}$ (l\'opposé du deuxième coefficient le plus élevé). Ici, $z^n-1$ n\'a aucun terme en $z^{n-1}$, donc ce coefficient vaut $0$.',
+   'La somme de toutes les racines $n$-ièmes de l\'unité vaut donc $-0=0$, pour tout $n\\ge2$. Ce résultat sous-tend discrètement une grande partie du traitement du signal et de l\'analyse de Fourier, où les sommes de racines de l\'unité apparaissent constamment.']);
+
+/* ============================= STATE ============================= */
+function defaultProgress(){
+  const p = {};
+  CATEGORIES.forEach(c=>{ p[c.id] = {1:{c:0,t:0},2:{c:0,t:0},3:{c:0,t:0},4:{c:0,t:0},5:{c:0,t:0},6:{c:0,t:0}}; });
+  p.overall = {c:0,t:0};
+  p.bestStreak = 0;
+  p.xp = 0;
+  p.dayStreak = 0;
+  p.bestDayStreak = 0;
+  p.lastPracticeDate = null;
+  p.achievements = [];
+  p.dailyChallenge = { date: null, completed: false };
+  p.dailyChallengesCompleted = 0;
+  p.certName = '';
+  p.hadFlawlessClimb = false;
+  p.displayName = '';
+  return p;
+}
+let progress = defaultProgress();
+
+// Backfills any category or level missing from older saved data (e.g. from before
+// new categories or a new difficulty tier were added) so nothing downstream ever
+// hits an undefined category/level, no matter how old the saved data is.
+function normalizeProgress(p){
+  CATEGORIES.forEach(c=>{
+    if(!p[c.id] || typeof p[c.id] !== 'object') p[c.id] = {};
+    [1,2,3,4,5,6].forEach(l=>{
+      if(!p[c.id][l]) p[c.id][l] = {c:0,t:0};
+    });
+  });
+  return p;
+}
+
+function publicName(){
+  const custom = (progress.displayName||'').trim();
+  if(custom) return custom;
+  return currentUser ? currentUser.email.split('@')[0] : '';
+}
+let _displayNameSyncTimer = null;
+function setDisplayName(v){
+  progress.displayName = v.slice(0,24);
+  saveProgress();
+  schedulePushProgress();
+  clearTimeout(_displayNameSyncTimer);
+  _displayNameSyncTimer = setTimeout(syncScore, 800);
+}
+
+let session = null;
+let view = 'home';
+
+/* ============================= BROWSER HISTORY ============================= */
+function pushView(v){
+  try{ history.pushState({view:v}, '', '#'+v); }catch(e){}
+}
+function replaceView(v){
+  try{ history.replaceState({view:v}, '', '#'+v); }catch(e){}
+}
+window.addEventListener('popstate', function(e){
+  const v = (e.state && e.state.view) || 'home';
+  if(v==='quiz' || v==='summary'){
+    // An in-progress quiz session can't be safely restored from history — treat this like exiting.
+    session = null;
+    view = 'home';
+    replaceView('home');
+  } else {
+    session = null; // clear any leftover quiz session when landing anywhere else
+    view = v;
+  }
+  render();
+});
+
+const STORAGE_KEY = 'delta-math-progress-v1';
+
+// Keep multiple open tabs in sync: when another tab saves new progress, pick it up here too,
+// instead of silently overwriting it the next time this tab saves (the old "last write wins" bug).
+window.addEventListener('storage', function(e){
+  if(e.key === STORAGE_KEY && e.newValue && view !== 'quiz'){
+    try{
+      const saved = JSON.parse(e.newValue);
+      progress = normalizeProgress(Object.assign(defaultProgress(), saved));
+      render();
+    }catch(err){ /* ignore a malformed write from the other tab */ }
+  }
+});
+
+async function loadLocalProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const saved = JSON.parse(raw);
+      progress = normalizeProgress(Object.assign(defaultProgress(), saved));
+    }
+  }catch(e){ /* no saved progress yet */ }
+}
+async function saveProgress(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); }
+  catch(e){ console.warn('Could not save progress', e); }
+}
+
+/* ---- Cloud sync (only active when logged in) ---- */
+async function pushProgressToCloud(){
+  if(!_supabase || !currentUser) return;
+  try{
+    await _supabase.from('user_progress').upsert({
+      user_id: currentUser.id,
+      data: progress,
+      updated_at: new Date().toISOString()
+    });
+  }catch(e){ console.warn('Could not push progress to cloud', e); }
+}
+let _pushProgressTimer = null;
+function schedulePushProgress(){
+  if(!currentUser) return;
+  clearTimeout(_pushProgressTimer);
+  _pushProgressTimer = setTimeout(pushProgressToCloud, 800);
+}
+async function syncProgressOnLogin(){
+  if(!_supabase || !currentUser) return;
+  try{
+    const { data, error } = await _supabase.from('user_progress').select('data').eq('user_id', currentUser.id).maybeSingle();
+    if(error){ console.warn('Could not pull cloud progress', error); return; }
+    if(data && data.data){
+      const merged = defaultProgress();
+      Object.assign(merged, data.data);
+      progress = normalizeProgress(merged);
+      saveProgress();
+    } else {
+      await pushProgressToCloud();
+    }
+  }catch(e){ console.warn('Progress sync failed', e); }
+}
+
+/* ============================= XP & LEVELS ============================= */
+const XP_PER_LEVEL = 120;
+const DAILY_BONUS_XP = 25;
+function xpForAnswer(level){ return level * 10; }
+function levelFromXp(xp){ return Math.floor(xp / XP_PER_LEVEL) + 1; }
+function xpIntoLevel(xp){ return xp % XP_PER_LEVEL; }
+
+/* ============================= DAY STREAKS ============================= */
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function daysBetween(a, b){
+  return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00')) / 86400000);
+}
+function registerPractice(){
+  const today = todayStr();
+  if(progress.lastPracticeDate === today) return;
+  if(progress.lastPracticeDate){
+    const gap = daysBetween(progress.lastPracticeDate, today);
+    if(gap === 1) progress.dayStreak += 1;
+    else if(gap > 1) progress.dayStreak = 1;
+    else return;
+  } else {
+    progress.dayStreak = 1;
+  }
+  progress.lastPracticeDate = today;
+  progress.bestDayStreak = Math.max(progress.bestDayStreak||0, progress.dayStreak);
+}
+
+/* ============================= CATEGORY STATS ============================= */
+function catStats(catId){
+  const cat = progress[catId];
+  let c=0,t=0;
+  [1,2,3,4,5,6].forEach(l=>{ c+=cat[l].c; t+=cat[l].t; });
+  return { total:t, correct:c, pct: t ? Math.round(100*c/t) : null };
+}
+function weakCategories(){
+  return CATEGORIES.map(c=>Object.assign({id:c.id}, catStats(c.id)))
+    .filter(c=>c.total >= 3)
+    .sort((a,b)=>a.pct-b.pct);
+}
+
+/* ============================= ACHIEVEMENTS ============================= */
+const ACHIEVEMENTS = [
+  { id:'first-steps', icon:'🌱', name:'First Steps', name_fr:'Premiers pas',
+    desc:'Answer your first question', desc_fr:'Répondez à votre première question',
+    check: p => p.overall.t >= 1 },
+  { id:'half-century', icon:'🎯', name:'Half Century', name_fr:'Demi-siècle',
+    desc:'50 correct answers, lifetime', desc_fr:'50 bonnes réponses au total',
+    check: p => p.overall.c >= 50 },
+  { id:'century', icon:'💯', name:'Century Club', name_fr:'Club des cent',
+    desc:'100 correct answers, lifetime', desc_fr:'100 bonnes réponses au total',
+    check: p => p.overall.c >= 100 },
+  { id:'well-rounded', icon:'🧭', name:'Well-Rounded', name_fr:'Polyvalent',
+    desc:'Try every category at least once', desc_fr:'Essayez chaque catégorie au moins une fois',
+    check: p => CATEGORIES.every(c => [1,2,3,4,5,6].some(l=>p[c.id][l].t>0)) },
+  { id:'streak-5', icon:'🔥', name:'On a Roll', name_fr:'Sur une lancée',
+    desc:'5-day practice streak', desc_fr:'Série de 5 jours consécutifs',
+    check: p => p.dayStreak >= 5 },
+  { id:'streak-14', icon:'🚀', name:'Unstoppable', name_fr:'Inarrêtable',
+    desc:'14-day practice streak', desc_fr:'Série de 14 jours consécutifs',
+    check: p => p.dayStreak >= 14 },
+  { id:'level-10', icon:'🥈', name:'Sharp Mind', name_fr:'Esprit affûté',
+    desc:'Reach Level 10', desc_fr:'Atteignez le niveau 10',
+    check: p => levelFromXp(p.xp) >= 10 },
+  { id:'perfect-category', icon:'🏆', name:'Perfect Category', name_fr:'Catégorie parfaite',
+    desc:'100% accuracy in one branch (10+ tries)', desc_fr:'100\u00A0% de réussite dans une branche (10 essais min.)',
+    check: p => CATEGORIES.some(c=>{ let cc=0,tt=0; [1,2,3,4,5,6].forEach(l=>{cc+=p[c.id][l].c; tt+=p[c.id][l].t;}); return tt>=10 && cc===tt; }) },
+  { id:'flawless-climb', icon:'⭐', name:'Flawless Climb', name_fr:'Ascension parfaite',
+    desc:'100% on a full 60-question climb', desc_fr:'100\u00A0% sur une ascension complète de 60 questions',
+    check: p => !!p.hadFlawlessClimb },
+  { id:'daily-devotion', icon:'📅', name:'Daily Devotion', name_fr:'Assiduité',
+    desc:'Complete 7 Daily Challenges', desc_fr:'Terminez 7 défis du jour',
+    check: p => (p.dailyChallengesCompleted||0) >= 7 },
+];
+function checkAchievements(){
+  const unlocked = [];
+  ACHIEVEMENTS.forEach(a=>{
+    if(!progress.achievements.includes(a.id) && a.check(progress)){
+      progress.achievements.push(a.id);
+      unlocked.push(a);
+    }
+  });
+  return unlocked;
+}
+function showAchievementToast(list){
+  if(!list || !list.length) return;
+  const root = document.getElementById('toast-root');
+  if(!root) return;
+  list.forEach((a,i)=>{
+    const el = document.createElement('div');
+    el.className = 'achieve-toast';
+    el.style.setProperty('--delay', (i*0.15)+'s');
+    const name = lang==='fr' ? a.name_fr : a.name;
+    el.innerHTML = '<div class="at-icon">'+a.icon+'</div><div><div class="at-label">'+t().achievementUnlocked+'</div><div class="at-name">'+name+'</div></div>';
+    root.appendChild(el);
+    setTimeout(()=>{ el.classList.add('leaving'); setTimeout(()=>el.remove(), 400); }, 4200 + i*300);
+  });
+}
+function renderAchievementGrid(){
+  return '<div class="achieve-grid">' + ACHIEVEMENTS.map(a=>{
+    const on = progress.achievements.includes(a.id);
+    const name = lang==='fr'? a.name_fr : a.name;
+    const desc = lang==='fr'? a.desc_fr : a.desc;
+    return '<div class="achieve-badge '+(on?'unlocked':'locked')+'"><div class="ab-icon">'+(on?a.icon:'🔒')+'</div><div class="ab-name">'+name+'</div><div class="ab-desc">'+desc+'</div></div>';
+  }).join('') + '</div>';
+}
+
+/* ============================= DAILY CHALLENGE ============================= */
+function hashStr(str){
+  let h = 0;
+  for(let i=0;i<str.length;i++){ h = (h*31 + str.charCodeAt(i)) >>> 0; }
+  return h || 1;
+}
+function seededRng(seed){
+  let s = seed % 2147483647;
+  if(s <= 0) s += 2147483646;
+  return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+}
+function seededShuffle(arr, rng){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+const DAILY_CHALLENGE_SIZE = 8;
+function buildDailyChallenge(){
+  const rng = seededRng(hashStr('delta-daily-'+todayStr()));
+  const shuffled = seededShuffle(Q, rng);
+  const picked = shuffled.slice(0, DAILY_CHALLENGE_SIZE).sort((a,b)=>a.level-b.level);
+  return picked.map(q=>{
+    const perm = seededShuffle([0,1,2,3], rng);
+    const options = perm.map(i=>q.options[i]);
+    const options_fr = q.options_fr ? perm.map(i=>q.options_fr[i]) : null;
+    const correct = perm.indexOf(q.correct);
+    return Object.assign({}, q, {options, options_fr, correct});
+  });
+}
+function isDailyChallengeDoneToday(){
+  return progress.dailyChallenge && progress.dailyChallenge.date === todayStr() && progress.dailyChallenge.completed;
+}
+
+/* ============================= WEAK-TOPIC PRACTICE ============================= */
+function buildWeakSession(){
+  const weak = weakCategories();
+  const targets = weak.slice(0, 2).map(c=>c.id);
+  const pool = targets.length ? Q.filter(q=>targets.includes(q.cat)) : Q.slice();
+  const byLevel = {1:[],2:[],3:[],4:[],5:[],6:[]};
+  pool.forEach(q=>byLevel[q.level].push(q));
+  let out = [];
+  [1,2,3,4,5,6].forEach(l=>{ out = out.concat(shuffle(byLevel[l])); });
+  return out.map(shuffleQ);
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+/* Shuffle a question's option order (and correct index) so the answer
+   position is randomized fresh, every time it's served. */
+function shuffleQ(q){
+  const perm = shuffle([0,1,2,3]);
+  const options = perm.map(i=>q.options[i]);
+  const options_fr = q.options_fr ? perm.map(i=>q.options_fr[i]) : null;
+  const correct = perm.indexOf(q.correct);
+  return Object.assign({}, q, {options, options_fr, correct});
+}
+
+function buildGauntlet(){
+  const byLevel = {1:[],2:[],3:[],4:[],5:[],6:[]};
+  Q.forEach(q=>byLevel[q.level].push(q));
+  let out = [];
+  [1,2,3,4,5,6].forEach(l=>{ out = out.concat(shuffle(byLevel[l])); });
+  return out.map(shuffleQ);
+}
+function buildCategory(catId){
+  const qs = Q.filter(q=>q.cat===catId);
+  const byLevel = {1:[],2:[],3:[],4:[],5:[],6:[]};
+  qs.forEach(q=>byLevel[q.level].push(q));
+  let out = [];
+  [1,2,3,4,5,6].forEach(l=>{ out = out.concat(shuffle(byLevel[l])); });
+  return out.map(shuffleQ);
+}
+
+function startSession(mode, catId){
+  let questions;
+  if(mode==='gauntlet') questions = buildGauntlet();
+  else if(mode==='daily') questions = buildDailyChallenge();
+  else if(mode==='weak') questions = buildWeakSession();
+  else questions = buildCategory(catId);
+  session = { mode, catId: catId||null, questions, idx:0, correct:0, streak:0, answered:false, selected:null, byCat:{}, xpGained:0, levelAtStart: levelFromXp(progress.xp) };
+  showDetail = false;
+  view = 'quiz';
+  render();
+  pushView('quiz');
+}
+
+function answer(optIdx){
+  if(session.answered) return;
+  const q = session.questions[session.idx];
+  session.answered = true;
+  session.selected = optIdx;
+  const isCorrect = optIdx === q.correct;
+  registerPractice();
+  if(isCorrect){
+    session.correct++; session.streak++; progress.bestStreak = Math.max(progress.bestStreak, session.streak);
+    const gained = xpForAnswer(q.level);
+    session.xpGained = (session.xpGained||0) + gained;
+    progress.xp += gained;
+  } else{ session.streak = 0; }
+  if(!session.byCat[q.cat]) session.byCat[q.cat] = {c:0,t:0};
+  session.byCat[q.cat].t++;
+  if(isCorrect) session.byCat[q.cat].c++;
+  progress[q.cat][q.level].t++;
+  if(isCorrect) progress[q.cat][q.level].c++;
+  progress.overall.t++;
+  if(isCorrect) progress.overall.c++;
+  const unlocked = checkAchievements();
+  saveProgress();
+  schedulePushProgress();
+  render();
+  showAchievementToast(unlocked);
+}
+
+function toggleSolution(){
+  const el = document.getElementById('solution-panel');
+  const btn = document.getElementById('explain-btn');
+  if(el){
+    el.classList.toggle('open');
+    if(btn) btn.textContent = el.classList.contains('open') ? t().hideExplanation : t().showExplanation;
+  }
+}
+
+let showDetail = false;
+function qDetail(q){
+  const d = lang==='fr' ? q.detail_fr : q.detail;
+  return d || null;
+}
+function toggleDetail(){
+  showDetail = !showDetail;
+  render();
+  // Re-open the quick-steps panel too, since render() rebuilds it collapsed by default.
+  const el = document.getElementById('solution-panel');
+  const btn = document.getElementById('explain-btn');
+  if(el){ el.classList.add('open'); if(btn) btn.textContent = t().hideExplanation; }
+}
+
+function nextQuestion(){
+  if(session.idx < session.questions.length - 1){
+    session.idx++; session.answered=false; session.selected=null; showDetail=false;
+    render();
+  } else {
+    if(session.mode==='gauntlet' && session.correct===session.questions.length){
+      progress.hadFlawlessClimb = true;
+    }
+    if(session.mode==='daily' && !isDailyChallengeDoneToday()){
+      progress.xp += DAILY_BONUS_XP;
+      session.xpGained = (session.xpGained||0) + DAILY_BONUS_XP;
+      progress.dailyChallengesCompleted = (progress.dailyChallengesCompleted||0) + 1;
+    }
+    if(session.mode==='daily'){
+      progress.dailyChallenge = { date: todayStr(), completed: true };
+    }
+    const unlocked = checkAchievements();
+    saveProgress();
+    schedulePushProgress();
+    syncScore();
+    view = 'summary'; render();
+    pushView('summary');
+    showAchievementToast(unlocked);
+  }
+}
+
+function goHome(){ view='home'; session=null; render(); pushView('home'); }
+function goStats(){ view='stats'; session=null; showResetConfirm=false; render(); pushView('stats'); }
+function goCertificate(){ view='certificate'; session=null; render(); pushView('certificate'); }
+function setCertName(v){ progress.certName = v; saveProgress(); schedulePushProgress(); }
+
+function setLang(l){
+  if(lang===l) return;
+  lang = l;
+  document.documentElement.lang = l;
+  render();
+}
+
+/* ============================= RENDER ============================= */
+function catMeta(id){ return CATEGORIES.find(c=>c.id===id); }
+function catName(c){ return lang==='fr' ? c.name_fr : c.name; }
+function catDesc(c){ return lang==='fr' ? c.desc_fr : c.desc; }
+function qText(q){ return lang==='fr' && q.q_fr ? q.q_fr : q.q; }
+function qOptions(q){ return lang==='fr' && q.options_fr ? q.options_fr : q.options; }
+function qSolution(q){ return lang==='fr' && q.solution_fr ? q.solution_fr : q.solution; }
+
+function masteryPct(catId){
+  const cat = progress[catId];
+  let c=0,t=0;
+  [1,2,3,4,5,6].forEach(l=>{ c+=cat[l].c; t+=cat[l].t; });
+  return t===0 ? 0 : Math.round(100*c/t);
+}
+function levelsTouched(catId){
+  const cat = progress[catId];
+  return [1,2,3,4,5,6].map(l=> cat[l].t>0);
+}
+
+function langToggleHTML(){
+  return `<div class="lang-toggle" role="group" aria-label="Language">
+    <button class="lang-btn ${lang==='en'?'active':''}" onclick="setLang('en')">EN</button>
+    <button class="lang-btn ${lang==='fr'?'active':''}" onclick="setLang('fr')">FR</button>
+  </div>`;
+}
+
+function brandbarHTML(extraRight, noPrint){
+  const T = t();
+  const authControl = currentUser
+    ? `<div class="user-pill" title="${escapeHtml(currentUser.email)}">👤 ${escapeHtml(publicName())}</div><button class="btn-tiny" onclick="signOut()">${T.logOut}</button>`
+    : `<button class="btn-tiny" onclick="goAuth()">${T.logIn}</button>`;
+  return `<div class="brandbar">
+    <div class="brand" onclick="goHome()" tabindex="0" role="button" aria-label="Delta home">
+      <div class="brand-glyph">&Delta;</div>
+      <div><div class="brand-name">Delta</div><div class="brand-tag">${T.tag}</div></div>
+    </div>
+    <div class="right-controls ${noPrint?'no-print':''}">
+      ${langToggleHTML()}
+      ${extraRight || ''}
+      ${authControl}
+    </div>
+  </div>`;
+}
+
+function renderHome(){
+  const T = t();
+  const overall = progress.overall;
+  const app = document.getElementById('app');
+  const lvl = levelFromXp(progress.xp);
+  const xpPct = Math.round(100*xpIntoLevel(progress.xp)/XP_PER_LEVEL);
+  const dailyDone = isDailyChallengeDoneToday();
+  const weak = weakCategories();
+  app.innerHTML = `
+    ${brandbarHTML(`<div class="streak-pill">🔥 ${T.bestStreak} <b>${progress.bestStreak}</b></div>`)}
+
+    <div class="hero">
+      <h1>${T.heroTitle}</h1>
+      <p>${T.heroDesc}</p>
+      <div class="cta-row">
+        <button class="btn btn-primary" onclick="startSession('gauntlet')">${T.startBtn}</button>
+        <span class="quiz-score" style="font-family:var(--font-mono);">${overall.t? T.answeredSoFar(overall.c, overall.t) : T.noAttempts}</span>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="dash-label">${T.levelLabel}</div>
+        <div class="dash-big">${lvl}</div>
+        <div class="progress-track"><div class="progress-fill" style="width:${xpPct}%"></div></div>
+        <div class="dash-sub">${T.xpToNext(XP_PER_LEVEL - xpIntoLevel(progress.xp))}</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-label">${T.dayStreakLabel}</div>
+        <div class="dash-big">🔥 ${progress.dayStreak||0}</div>
+        <div class="dash-sub">${T.bestDayStreak(progress.bestDayStreak||0)}</div>
+      </div>
+      <div class="dash-card ${dailyDone?'':'dash-card-cta'}" ${dailyDone?'':`onclick="startSession('daily')"`}>
+        <div class="dash-label">${T.dailyChallengeLabel}</div>
+        ${dailyDone
+          ? `<div class="dash-big" style="font-size:19px;">✓ ${T.dailyDone}</div><div class="dash-sub">${T.dailyComeBack}</div>`
+          : `<div class="dash-big" style="font-size:19px;">${T.dailyCta}</div><div class="dash-sub">${T.dailyXp(DAILY_BONUS_XP)}</div>`
+        }
+      </div>
+    </div>
+
+    <div class="section-label">${T.practiceLabel}</div>
+    <div class="cat-grid">
+      ${CATEGORIES.map(c=>{
+        const dots = levelsTouched(c.id).map((on)=>`<span class="dot ${on?'filled':''}" style="--dotcolor:${c.color}"></span>`).join('');
+        const m = masteryPct(c.id);
+        return `<button class="cat-card" onclick="startSession('category','${c.id}')">
+          <div class="cat-icon" style="color:${c.color}">${c.icon}</div>
+          <div class="cat-name">${catName(c)}</div>
+          <div class="cat-desc">${catDesc(c)}</div>
+          <div class="cat-progress"><div class="dots">${dots}</div><div class="cat-mastery">${T.mastery(m)}</div></div>
+        </button>`;
+      }).join('')}
+    </div>
+
+    ${weak.length ? `
+    <div class="section-label">${T.weakLabel}</div>
+    <button class="weak-card" onclick="startSession('weak')">
+      <div class="weak-text">
+        <div class="weak-title">${T.weakTitle}</div>
+        <div class="weak-sub">${T.weakSub(weak.slice(0,2).map(w=>catName(catMeta(w.id))).join(', '))}</div>
+      </div>
+      <span class="weak-arrow">&rarr;</span>
+    </button>
+    ` : ''}
+
+    <div class="section-label">${T.achievementsLabel(progress.achievements.length, ACHIEVEMENTS.length)}</div>
+    ${renderAchievementGrid()}
+
+    <div class="cta-row" style="margin-top:6px;">
+      <button class="btn btn-ghost" onclick="goStats()">${T.viewStats}</button>
+      <button class="btn btn-ghost" onclick="goLeaderboard()">${T.viewLeaderboard}</button>
+      <button class="btn btn-ghost" onclick="goCertificate()">${T.getCertificate}</button>
+    </div>
+
+    <div class="footer-note">${T.savedNote}<br><a class="support-link" href="https://ko-fi.com/yasser3010" target="_blank" rel="noopener noreferrer">☕ ${T.supportProject}</a></div>
+  `;
+}
+
+function renderQuiz(){
+  const T = t();
+  const app = document.getElementById('app');
+  const q = session.questions[session.idx];
+  const cat = catMeta(q.cat);
+  const pct = Math.round(100*(session.idx)/session.questions.length);
+  const options = qOptions(q);
+  app.innerHTML = `
+    ${brandbarHTML(`<div class="streak-pill">🔥 ${T.streak} <b>${session.streak}</b></div>`)}
+
+    <div class="quiz-top">
+      <button class="backlink" onclick="goHome()">${T.exit}</button>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="quiz-score">${session.idx+1} / ${session.questions.length}</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="level-chip" style="background:${LEVEL_COLOR[q.level]}">${LEVEL_LABEL[lang][q.level]}</span>
+        <span class="cat-chip" style="color:${cat.color}">${catName(cat)}</span>
+      </div>
+      <div class="q-prompt">${qText(q)}</div>
+      <div class="options">
+        ${options.map((opt,i)=>{
+          let cls = 'opt';
+          if(session.answered){
+            cls += ' locked';
+            if(i===q.correct) cls += ' correct';
+            else if(i===session.selected) cls += ' wrong';
+            else cls += ' dim';
+          }
+          return `<button class="${cls}" onclick="answer(${i})" ${session.answered?'disabled':''}>
+            <span class="opt-letter">${String.fromCharCode(65+i)}</span><span>${opt}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="action-row">
+        ${session.answered ? `
+          <button class="btn btn-ghost" id="explain-btn" onclick="toggleSolution()">${T.showExplanation}</button>
+          <button class="btn btn-primary" onclick="nextQuestion()">${session.idx < session.questions.length-1 ? T.nextQuestion : T.seeResults} &rarr;</button>
+        ` : `<span class="quiz-score">${T.pickAnswer}</span>`}
+      </div>
+      ${session.answered ? `
+        <div class="solution ${showDetail?'open':''}" id="solution-panel">
+          <h4>${T.why}</h4>
+          <ol>${qSolution(q).map(s=>`<li>${s}</li>`).join('')}</ol>
+          ${qDetail(q) ? `
+            <button class="btn btn-ghost detail-toggle" onclick="toggleDetail()">${showDetail ? T.hideDetail : T.showDetail}</button>
+            ${showDetail ? `<div class="detail-panel">${qDetail(q).map(p=>`<p>${p}</p>`).join('')}</div>` : ''}
+          ` : ''}
+        </div>
+      ` : ''}
+    </div>
+  `;
+  renderMath();
+}
+
+function renderSummary(){
+  const T = t();
+  const app = document.getElementById('app');
+  const total = session.questions.length;
+  const pct = Math.round(100*session.correct/total);
+  const label = pct>=85 ? T.sharp : pct>=60 ? T.solidWork : T.goodStart;
+  const cats = Object.keys(session.byCat);
+  const leveledUp = levelFromXp(progress.xp) > session.levelAtStart;
+  app.innerHTML = `
+    ${brandbarHTML()}
+    ${leveledUp ? `<div class="levelup-banner">${T.leveledUpTo(levelFromXp(progress.xp))}</div>` : ''}
+    <div class="summary-card">
+      <div class="summary-glyph">&Delta;</div>
+      <h2>${label}</h2>
+      <p>${T.answeredCorrectly(session.correct, total)}</p>
+      <div class="summary-stats">
+        <div class="stat"><b>${pct}%</b><span>${T.accuracy}</span></div>
+        <div class="stat"><b>+${session.xpGained||0}</b><span>${T.xpEarned}</span></div>
+        <div class="stat"><b>${progress.bestStreak}</b><span>${T.bestStreak}</span></div>
+        <div class="stat"><b>${progress.overall.t}</b><span>${T.lifetimeAttempts}</span></div>
+      </div>
+      <div class="breakdown">
+        ${cats.map(cid=>{
+          const c = catMeta(cid); const s = session.byCat[cid]; const p = Math.round(100*s.c/s.t);
+          return `<div class="brow"><span class="bname">${catName(c)}</span><div class="btrack"><div class="bfill" style="width:${p}%;background:${c.color}"></div></div><span class="bscore">${s.c}/${s.t}</span></div>`;
+        }).join('')}
+      </div>
+      <div class="cta-row" style="justify-content:center;">
+        <button class="btn btn-primary" onclick="startSession('${session.mode}'${session.catId?`,'${session.catId}'`:''})">${T.tryAgain}</button>
+        <button class="btn btn-ghost" onclick="goHome()">${T.backHome}</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderStats(){
+  const T = t();
+  const app = document.getElementById('app');
+  const lvl = levelFromXp(progress.xp);
+  const xpPct = Math.round(100*xpIntoLevel(progress.xp)/XP_PER_LEVEL);
+  const overallPct = progress.overall.t ? Math.round(100*progress.overall.c/progress.overall.t) : 0;
+  const catRows = CATEGORIES.map(c=>Object.assign({cat:c}, catStats(c.id))).sort((a,b)=>(b.pct??-1)-(a.pct??-1));
+  const withData = catRows.filter(r=>r.total>0);
+  const strongest = withData.length ? withData[0] : null;
+  const weakest = withData.length>1 ? withData[withData.length-1] : null;
+  app.innerHTML = `
+    ${brandbarHTML()}
+    <div class="quiz-top">
+      <button class="backlink" onclick="goHome()">${T.exit}</button>
+    </div>
+    <h1 style="font-family:var(--font-display); font-size:28px; margin:0 0 22px;">${T.statsTitle}</h1>
+
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="dash-label">${T.levelLabel}</div>
+        <div class="dash-big">${lvl}</div>
+        <div class="progress-track"><div class="progress-fill" style="width:${xpPct}%"></div></div>
+        <div class="dash-sub">${T.totalXp}: ${progress.xp}</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-label">${T.accuracy}</div>
+        <div class="dash-big">${overallPct}%</div>
+        <div class="dash-sub">${progress.overall.c}/${progress.overall.t}</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-label">${T.dayStreakLabel}</div>
+        <div class="dash-big">🔥 ${progress.dayStreak||0}</div>
+        <div class="dash-sub">${T.bestDayStreak(progress.bestDayStreak||0)}</div>
+      </div>
+    </div>
+
+    ${strongest ? `<div class="section-label">${T.strongestCategory}</div>
+    <div class="stat-callout" style="--accent:${strongest.cat.color}"><span>${catName(strongest.cat)}</span><b>${strongest.pct}%</b></div>` : ''}
+    ${weakest ? `<div class="section-label">${T.weakestCategory}</div>
+    <div class="stat-callout" style="--accent:${weakest.cat.color}"><span>${catName(weakest.cat)}</span><b>${weakest.pct}%</b></div>` : ''}
+
+    <div class="section-label">${T.byCategory}</div>
+    <div class="breakdown" style="max-width:600px;">
+      ${catRows.map(r=>`<div class="brow"><span class="bname">${catName(r.cat)}</span><div class="btrack"><div class="bfill" style="width:${r.pct||0}%;background:${r.cat.color}"></div></div><span class="bscore">${r.total? r.pct+'%' : '—'}</span></div>`).join('')}
+    </div>
+
+    <div class="section-label">${T.achievementsLabel(progress.achievements.length, ACHIEVEMENTS.length)}</div>
+    ${renderAchievementGrid()}
+
+    <div class="section-label">${T.dangerZone}</div>
+    <div class="danger-card">
+      ${showResetConfirm ? `
+        <div class="danger-title">${T.resetConfirmTitle}</div>
+        <p class="danger-desc">${T.resetConfirmDesc}</p>
+        <div class="cta-row">
+          <button class="btn btn-ghost" onclick="cancelResetProgress()">${T.resetCancel}</button>
+          <button class="btn btn-danger" onclick="confirmResetProgress()">${T.resetConfirmYes}</button>
+        </div>
+      ` : `
+        <div class="danger-title">${T.resetTitle}</div>
+        <p class="danger-desc">${T.resetDesc}</p>
+        <button class="btn btn-danger" onclick="askResetProgress()">${T.resetButton}</button>
+      `}
+    </div>
+  `;
+}
+
+function renderCertificate(){
+  const T = t();
+  const app = document.getElementById('app');
+  const lvl = levelFromXp(progress.xp);
+  const dateStr = new Date().toLocaleDateString(lang==='fr' ? 'fr-FR' : 'en-US', {year:'numeric', month:'long', day:'numeric'});
+  const certId = 'Δ-' + hashStr((currentUser?currentUser.id:'guest')+'-'+progress.xp+'-'+progress.overall.c).toString(36).toUpperCase().slice(0,6);
+  app.innerHTML = `
+    ${brandbarHTML('', true)}
+    <div class="quiz-top no-print">
+      <button class="backlink" onclick="goHome()">${T.exit}</button>
+    </div>
+    <div class="cert-card">
+      <div class="cert-border">
+        <div class="cert-corner cert-corner-tl"></div>
+        <div class="cert-corner cert-corner-tr"></div>
+        <div class="cert-corner cert-corner-bl"></div>
+        <div class="cert-corner cert-corner-br"></div>
+        <div class="cert-inner-border">
+          <div class="cert-glyph">&Delta;</div>
+          <div class="cert-kicker">${T.certTitle}</div>
+          <div class="cert-rule"></div>
+          <div class="cert-certifies">${T.certifiesThat}</div>
+          <input class="cert-name-input no-print" type="text" placeholder="${T.certNamePlaceholder}" value="${progress.certName||''}" oninput="setCertName(this.value)">
+          <div class="cert-name-print">${(progress.certName||'').replace(/</g,'&lt;') || T.certNamePlaceholder}</div>
+          <div class="cert-body">${T.certBody(lvl, progress.xp, progress.overall.c)}</div>
+          <div class="summary-stats" style="margin-bottom:8px;">
+            <div class="stat"><b>${lvl}</b><span>${T.levelLabel}</span></div>
+            <div class="stat"><b>${progress.xp}</b><span>${T.totalXp}</span></div>
+            <div class="stat"><b>${progress.overall.c}</b><span>${T.lifetimeAttempts}</span></div>
+          </div>
+          <div class="cert-footer">
+            <div class="cert-sig-block">
+              <div class="cert-sig-value">${dateStr}</div>
+              <div class="cert-sig-line"></div>
+              <div class="cert-sig-label">${T.certDateLabel}</div>
+            </div>
+            <div class="cert-sig-block">
+              <div class="cert-signature">Delta</div>
+              <div class="cert-sig-line"></div>
+              <div class="cert-sig-label">${T.certIssuerLabel}</div>
+            </div>
+          </div>
+          <div class="cert-number">${T.certNumberLabel} ${certId}</div>
+        </div>
+      </div>
+    </div>
+    <div class="cta-row no-print" style="justify-content:center; margin-top:20px;">
+      <button class="btn btn-primary" onclick="window.print()">${T.certPrint}</button>
+    </div>
+  `;
+}
+
+function renderAuth(){
+  const T = t();
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    ${brandbarHTML()}
+    <div class="quiz-top">
+      <button class="backlink" onclick="goHome()">${T.exit}</button>
+    </div>
+    <div class="auth-card">
+      ${authMode==='check-email' ? `
+        <div class="auth-glyph">✉️</div>
+        <h2>${T.authCheckEmailTitle}</h2>
+        <p class="auth-desc">${T.authCheckEmail}</p>
+        <button class="btn btn-ghost" onclick="setAuthMode('signin')">${T.authBackToLogin}</button>
+      ` : `
+        <div class="auth-glyph">&Delta;</div>
+        <h2>${authMode==='signup' ? T.authSignUpTitle : T.authSignInTitle}</h2>
+        ${authMode==='signup' ? `
+        <div class="auth-field">
+          <label>${T.authDisplayName}</label>
+          <input id="auth-displayname" type="text" maxlength="24" placeholder="${T.authDisplayNamePlaceholder}" autocomplete="nickname">
+        </div>` : ''}
+        <div class="auth-field">
+          <label>${T.authEmail}</label>
+          <input id="auth-email" type="email" autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <label>${T.authPassword}</label>
+          <input id="auth-password" type="password" autocomplete="${authMode==='signup'?'new-password':'current-password'}">
+        </div>
+        ${authError ? `<div class="auth-error">${escapeHtml(authError)}</div>` : ''}
+        <button class="btn btn-primary" style="width:100%; margin-top:6px;" onclick="submitAuth()" ${authLoading?'disabled':''}>
+          ${authLoading ? T.authLoading : (authMode==='signup' ? T.authSignUpCta : T.authSignInCta)}
+        </button>
+        <button class="auth-switch" onclick="setAuthMode('${authMode==='signup'?'signin':'signup'}')">
+          ${authMode==='signup' ? T.authSwitchToSignIn : T.authSwitchToSignUp}
+        </button>
+      `}
+    </div>
+  `;
+}
+
+async function renderLeaderboard(){
+  const T = t();
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    ${brandbarHTML()}
+    <div class="quiz-top">
+      <button class="backlink" onclick="goHome()">${T.exit}</button>
+    </div>
+    <h1 style="font-family:var(--font-display); font-size:28px; margin:0 0 8px;">${T.leaderboardTitle}</h1>
+    <p style="color:var(--chalk-dim); font-size:14px; margin:0 0 24px;">${T.leaderboardDesc}</p>
+    ${currentUser ? `
+    <div class="auth-field" style="max-width:340px; margin-bottom:24px;">
+      <label>${T.yourDisplayName}</label>
+      <input id="display-name-input" type="text" maxlength="24" value="${escapeHtml(publicName())}" placeholder="${T.authDisplayNamePlaceholder}" oninput="setDisplayName(this.value)">
+    </div>` : ''}
+    <div id="leaderboard-list">${renderLeaderboardRows([])}</div>
+    ${!currentUser ? `<div class="lb-cta"><p>${T.leaderboardLoginPrompt}</p><button class="btn btn-primary" onclick="goAuth()">${T.logIn}</button></div>` : ''}
+  `;
+  renderMath();
+  const rows = await fetchLeaderboard();
+  const listEl = document.getElementById('leaderboard-list');
+  if(!listEl) return;
+  listEl.innerHTML = renderLeaderboardRows(rows);
+}
+
+function renderMath(){
+  if(window.renderMathInElement){
+    renderMathInElement(document.getElementById('app'), {
+      delimiters: [
+        {left:'$$', right:'$$', display:true},
+        {left:'$', right:'$', display:false}
+      ],
+      throwOnError:false
+    });
+  }
+}
+
+function render(){
+  if(view==='home') renderHome();
+  else if(view==='quiz') renderQuiz();
+  else if(view==='summary') renderSummary();
+  else if(view==='stats') renderStats();
+  else if(view==='certificate') renderCertificate();
+  else if(view==='auth') renderAuth();
+  else if(view==='leaderboard') renderLeaderboard();
+  renderMath();
+}
+
+async function boot(){
+  try{
+    await checkSession();
+    await loadLocalProgress();
+    if(currentUser){ await syncProgressOnLogin(); }
+    render();
+    replaceView('home');
+    if(currentUser){ syncScore(); }
+  }catch(e){
+    console.error('Delta failed to start:', e);
+    const app = document.getElementById('app');
+    if(app){
+      app.innerHTML = '<div style="max-width:520px;margin:80px auto;text-align:center;font-family:sans-serif;color:#f2efe6;padding:0 20px;">'
+        + '<div style="font-size:40px;margin-bottom:10px;">&Delta;</div>'
+        + '<h2 style="font-family:Georgia,serif;">Something went wrong loading the page.</h2>'
+        + '<p style="color:#a9b8ac;">Try refreshing the page. If it keeps happening, open your browser console (press F12, click the "Console" tab) and send me exactly what it says.</p>'
+        + '<p style="font-family:monospace;font-size:12px;color:#e0685f;background:#182620;padding:12px;border-radius:8px;text-align:left;word-break:break-word;">' + String((e && e.message) || e) + '</p>'
+        + '</div>';
+    }
+  }
+}
+/* ============================= FLOATING MATH BACKGROUND ============================= */
+const MATH_BG_ITEMS = [
+  'π','Σ','∫','√','∞','Δ','θ','×','÷','±','≈','∂','α','β','λ','Ω',
+  '∫x²dx','a²+b²=c²','sin²θ+cos²θ=1','√(x²+y²)','n(n+1)/2','f(x)=x²','lim x→∞','e^{iπ}+1=0','Σn²'
+];
+function initMathBackground(){
+  const bg = document.getElementById('math-bg');
+  if(!bg || bg.children.length) return;
+  const count = 26;
+  for(let i=0;i<count;i++){
+    const el = document.createElement('span');
+    el.className = 'math-symbol';
+    const sym = MATH_BG_ITEMS[Math.floor(Math.random()*MATH_BG_ITEMS.length)];
+    el.textContent = sym;
+    const isEquation = sym.length > 2;
+    const size = isEquation ? (13 + Math.random()*9) : (20 + Math.random()*26);
+    const duration = 32 + Math.random()*35;
+    const delay = -Math.random()*duration;
+    const left = Math.random()*96;
+    const opacity = 0.035 + Math.random()*0.045;
+    const drift = Math.round(Math.random()*50 - 25);
+    const spin = Math.round(Math.random()*24 - 12);
+    el.style.left = left+'vw';
+    el.style.fontSize = size.toFixed(1)+'px';
+    el.style.opacity = opacity.toFixed(3);
+    el.style.animationDuration = duration.toFixed(1)+'s';
+    el.style.animationDelay = delay.toFixed(1)+'s';
+    el.style.setProperty('--drift', drift+'px');
+    el.style.setProperty('--spin', spin+'deg');
+    bg.appendChild(el);
+  }
+}
+
+initMathBackground();
+boot();
+</script>
+</body>
+</html>
