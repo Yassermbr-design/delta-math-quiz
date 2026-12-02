@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Δ — Math, Rebuilt</title>
+<meta name="description" content="A chalkboard-style math quiz that climbs from arithmetic to university-level linear algebra — 150 questions across ten topics, each with a full step-by-step solution.">
+<meta property="og:title" content="Δ — Math, Rebuilt">
+<meta property="og:description" content="A chalkboard-style math quiz that climbs from arithmetic to university-level linear algebra — 150 questions across ten topics, each with a full step-by-step solution.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMyMjMyMjkiLz48cG9seWdvbiBwb2ludHM9IjMyLDE0IDUwLDQ3IDE0LDQ3IiBmaWxsPSIjZThjNDY4Ii8+PC9zdmc+">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self' https://xuikbxnsxqtrmbxglhry.supabase.co; object-src 'none'; base-uri 'self';">
+
+<!-- Fonts and math rendering -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+
+<!-- Our styles -->
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/quiz.css">
+<link rel="stylesheet" href="css/dashboard.css">
+
+<!-- Third-party libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="math-bg" aria-hidden="true"></div>
+<div id="app"></div>
+<div id="toast-root"></div>
+
+<!--
+  Load order matters. Each file below depends on the ones above it:
+    questions.js   defines the categories and questions everything else reads
+    progress.js    builds the progress model from those categories
+    achievements.js, auth.js, quiz.js, statistics.js  add their own features
+    app.js         holds the translations and routing, and starts the app last
+-->
+<script src="data/questions.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/achievements.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/statistics.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
